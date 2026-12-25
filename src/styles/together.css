@@ -16,7 +16,6 @@
 .wish-form textarea { resize: vertical; }
 .starters { display: flex; flex-wrap: wrap; gap: 8px; }
 .starters button { padding: 8px 16px; border-radius: 999px; background: #e5b84240; }
-.starters button:hover { background: var(--yellow); }
 .photo-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .photo-pickers label {
   position: relative;
@@ -26,7 +25,6 @@
   border-radius: 10px;
   text-align: center;
 }
-.photo-pickers label:hover { background: #e5b84222; }
 .photo-pickers label:focus-within { outline: 3px solid var(--bronze); outline-offset: 2px; }
 .photo-pickers input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .wish-attached { display: flex; align-items: center; gap: 16px; }
@@ -56,9 +54,14 @@
   .guestbook-lead { margin-inline: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wish { animation: arrive .5s ease-out backwards; }
+  .wish { animation: wish-in .5s ease-out backwards; }
+  .mark { animation: mark-in .3s cubic-bezier(.3, 1.5, .6, 1); }
+  .card-inner { transition: transform .5s cubic-bezier(.45, .05, .3, 1); }
+  /* The picture side appears just as the card stands on its edge. */
+  .card-face { transition: background-color .3s, box-shadow .3s, visibility 0s .2s; }
 }
-@keyframes arrive { from { opacity: 0; scale: .92; } }
+@keyframes wish-in { from { opacity: 0; scale: .92; } }
+@keyframes mark-in { from { opacity: 0; scale: .5; } }
 
 /* Games */
 .games { padding: 84px var(--gutter) 100px; background: var(--espresso); color: var(--ivory); }
@@ -83,19 +86,19 @@
   box-shadow: inset 0 0 0 1.5px #b88a2d88;
   font: clamp(1.9rem, 9vw, 2.6rem) var(--script);
 }
-.board button:enabled:hover { background: #e5b84230; }
 .board button:disabled { cursor: default; }
+.mark { display: block; }
 .board .mark-won { background: var(--yellow); color: var(--espresso); }
-.cards { grid-template-columns: repeat(4, 1fr); perspective: 900px; }
-.card { aspect-ratio: 5 / 6.4; }
+.cards { grid-template-columns: repeat(4, 1fr); }
+.card { aspect-ratio: 5 / 6.4; perspective: 420px; }
 .card:disabled { cursor: default; }
 .card-inner, .card-back, .card-face { display: block; width: 100%; height: 100%; border-radius: 999px 999px 8px 8px; }
-.card-inner { position: relative; transform-style: preserve-3d; transition: transform .4s; }
+.card-inner { position: relative; transform-style: preserve-3d; }
 .card-up .card-inner { transform: rotateY(180deg); }
 .card-back, .card-face { position: absolute; inset: 0; backface-visibility: hidden; }
 .card-back { background: repeating-linear-gradient(45deg, #b88a2d 0 2px, #4a3520 2px 9px); box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 5px #4a3520; }
-.card:enabled:hover .card-back { box-shadow: inset 0 0 0 2px var(--shine), inset 0 0 0 5px #4a3520; }
-.card-face { display: grid; place-items: center; background: #3a2b1c; box-shadow: inset 0 0 0 2px var(--yellow); transform: rotateY(180deg); }
+.card-face { display: grid; place-items: center; visibility: hidden; background: #3a2b1c; box-shadow: inset 0 0 0 2px var(--yellow); transform: rotateY(180deg); }
+.card-up .card-face { visibility: visible; }
 .card-face svg { width: 78%; }
 .card-found-1 .card-face { box-shadow: inset 0 0 0 3px var(--ivory); }
 .card-found-0 .card-face { background: #6a4719; box-shadow: inset 0 0 0 3px var(--shine); }
@@ -107,3 +110,10 @@
 .footer .sprig { width: clamp(90px, 20vw, 200px); bottom: -22px; }
 .footer .sprig-left { left: -8px; }
 .footer .sprig-right { right: -8px; }
+
+@media (hover: hover) {
+  .starters button:hover { background: var(--yellow); }
+  .photo-pickers label:hover { background: #e5b84222; }
+  .board button:enabled:hover { background: #e5b84230; }
+  .card:enabled:hover .card-back { box-shadow: inset 0 0 0 2px var(--shine), inset 0 0 0 5px #4a3520; }
+}

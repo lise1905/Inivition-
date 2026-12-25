@@ -19,10 +19,16 @@ export interface Chapter {
   title: string;
   text: string;
   /**
-   * File name inside public/photos, e.g. 'chapter-1.jpg'. Leave empty to show the illustration.
-   * Chapters Four and Five play the ring exchange and marriage instead of a picture.
+   * File name inside public/photos, e.g. 'chapter-1.jpg'. Leave empty to show the picture we made.
+   * Chapters Four and Five play the ring exchange and marriage films instead.
    */
   photo?: string;
+}
+
+/** One line of a film: `at` is the second when it appears. */
+export interface Beat {
+  at: number;
+  line: string;
 }
 
 export const couple = { groom: 'Ligin', bride: 'Lis' };
@@ -37,7 +43,7 @@ export const site = {
 
 export const song = { title: 'A Thousand Years', src: 'audio/a-thousand-years.mp3' };
 
-/** Main photo: a file name inside public/photos, e.g. 'hero.jpg'. Empty shows the gold monogram. */
+/** Main photo: a file name inside public/photos, e.g. 'hero.jpg'. Empty keeps the end of the dance film. */
 export const heroPhoto = '';
 
 export const invitation =
@@ -104,18 +110,20 @@ export const chapters: Chapter[] = [
   },
 ];
 
-/** Lines shown while the ring exchange plays. The last beat shows the chapter text. */
-export const ringBeats = [
-  'Two rings, blessed and waiting.',
-  'He places a ring on her hand.',
-  'She places a ring on his.',
+/** Lines shown under the ring exchange film. */
+export const ringBeats: Beat[] = [
+  { at: 0, line: 'Each ring carries the other’s name.' },
+  { at: 2.6, line: 'He places a ring on her hand.' },
+  { at: 5.2, line: 'She places a ring on his.' },
+  { at: 10.4, line: 'Their promise is made.' },
 ];
 
-/** Lines shown while the marriage plays. The last beat shows the chapter text. */
-export const marriageBeats = [
-  'The church doors open.',
-  'They meet before the altar.',
-  'He ties the minnu.',
+/** Lines shown under the marriage film. */
+export const marriageBeats: Beat[] = [
+  { at: 0, line: 'The church doors open.' },
+  { at: 3.5, line: 'He lifts the minnu.' },
+  { at: 5.6, line: 'He ties it around her neck.' },
+  { at: 8.2, line: 'Two lives become one.' },
 ];
 
 /** One tap fills the message box. Guests can edit the words before sending. */

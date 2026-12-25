@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { events } from '../content';
 
 const DAY = 86400;
@@ -11,15 +11,35 @@ const units = [
   { name: 'seconds', of: (s: number) => s % 60, turn: (s: number) => s / 60 },
 ];
 
+/** The diamond on a ring. It always takes the short way round, so choosing the other date never sends it spinning. */
+function Gem({ turn }: { turn: number }) {
+  const gem = useRef<SVGGElement>(null);
+  const angle = useRef(0);
+  useEffect(() => {
+    angle.current += (((turn * -360 - angle.current) % 360) + 540) % 360 - 180;
+    gem.current!.style.transform = `rotate(${angle.current}deg)`;
+  }, [turn]);
+  return (
+    <g className="ring-gem" ref={gem}>
+      <use href="#gem" transform="translate(60 9)" />
+    </g>
+  );
+}
+
 export default function Countdown() {
   // The clock starts in the browser, so the prebuilt page never shows a stale time.
   const [now, setNow] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => {
-    const tick = () => setNow(Date.now());
+    let timer = 0;
+    // Ticks on each full second, so none is skipped or shown twice.
+    const tick = () => {
+      const time = Date.now();
+      setNow(time);
+      timer = window.setTimeout(tick, 1005 - (time % 1000));
+    };
     tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
+    return () => clearTimeout(timer);
   }, []);
 
   const index = picked ?? (now !== null && now >= Date.parse(events[0].start) ? 1 : 0);
@@ -43,12 +63,7 @@ export default function Countdown() {
               <circle cx="60" cy="60" r="51" className="ring-shadow" />
               <circle cx="60" cy="60" r="51" className="ring-band" />
               <circle cx="60" cy="60" r="53.5" className="ring-shine" />
-              <g
-                className="ring-gem"
-                style={{ transform: `rotate(${left === null ? 0 : -unit.turn(left) * 360}deg)` }}
-              >
-                <path d="M60 1L67 8L60 17L53 8Z" />
-              </g>
+              <Gem turn={left === null ? 0 : unit.turn(left)} />
             </svg>
             <span className="countdown-number">
               {left === null ? '–' : String(unit.of(left)).padStart(2, '0')}

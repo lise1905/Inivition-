@@ -1,144 +1,194 @@
-import { useRef } from 'react';
-import { Bride, Groom, JoinedArms, joinHands, placeFigures } from '../art/Couple';
-import { pose, useParts } from '../hooks/useParts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Sprig from '../art/Sprig';
+import Still from '../components/Still';
+import { couple, heroPhoto } from '../content';
+import { useFilm } from '../hooks/useFilm';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
 import { useScene } from '../hooks/useScene';
-import { beat, clamp, ease } from '../lib/math';
-import { couple } from '../content';
+import { glideTo } from '../lib/glide';
+import { beat, lerp } from '../lib/math';
+import { media } from '../lib/media';
+import Hero from './Hero';
 
-const SPARKS = 26;
+/** Milliseconds the couple dance after a tap before the invitation opens, and how long to wait for a slow film. */
+const DANCE = 6200;
+const PATIENCE = 2400;
 
-/** A church arch, centred on the screen, as a hole cut out of the stage. */
-function archWindow(w: number, h: number, open: number) {
-  const half = open * Math.hypot(w, h) * 0.75;
-  const cx = w / 2;
-  const cy = h * 0.42;
-  const foot = cy + half * 1.5;
-  return `path(evenodd, "M0 0H${w}V${h}H0Z M${cx - half} ${foot}V${cy}A${half} ${half} 0 0 1 ${cx + half} ${cy}V${foot}Z")`;
+/** An arch outline: half as wide as `half`, with its round top centred on (x, y). */
+const arch = (x: number, y: number, half: number) =>
+  `M${x - half} ${y + half * 1.5}V${y}A${half} ${half} 0 0 1 ${x + half} ${y}V${y + half * 1.5}Z`;
+
+/** Where the portrait stands in the opening, and how far it has to travel to its place in the invitation. */
+interface Journey {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+  size: number;
+  dx: number;
+  dy: number;
+  scale: number;
 }
 
-export default function Opening({ onArrive }: { onArrive: () => void }) {
-  const track = useRef<HTMLElement>(null);
-  const floor = useRef<HTMLDivElement>(null);
-  const parts = useParts(floor);
-  const arrived = useRef(false);
+/**
+ * The first screen and the invitation behind it. One portrait serves both: it hangs in the opening,
+ * then travels to its place while the dark around it parts in the shape of the same arch.
+ */
+export default function Opening() {
+  const track = useRef<HTMLDivElement>(null);
+  const floor = useRef<HTMLElement>(null);
+  const curtain = useRef<SVGPathElement>(null);
+  const portrait = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  const journey = useRef<Journey>(null);
+  /** The film has been started on this visit to the opening, and the guest has gone on to the invitation. */
+  const visited = useRef(false);
+  const finished = useRef(false);
+  const [opened, setOpened] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const film = useFilm('dance');
+  const still = film.state === 'still' || film.state === 'blocked';
 
-  useScene(
-    track,
-    (p, t) => {
-      const stage = floor.current!;
-      const gone = p > 0.999;
-      stage.inert = gone;
-      stage.style.visibility = gone ? 'hidden' : '';
-      if (p > 0.86 && !arrived.current) {
-        arrived.current = true;
-        onArrive();
-      }
-      if (gone) return;
+  const measure = useCallback(() => {
+    const box = portrait.current!;
+    const moved = box.style.transform;
+    box.style.transform = 'none';
+    const home = floor.current!.getBoundingClientRect();
+    const from = box.getBoundingClientRect();
+    const to = slot.current!.getBoundingClientRect();
+    box.style.transform = moved;
+    journey.current = {
+      width: home.width,
+      height: home.height,
+      x: from.left - home.left,
+      y: from.top - home.top,
+      size: from.width,
+      dx: to.left - from.left,
+      dy: to.top - from.top,
+      scale: to.width / from.width,
+    };
+  }, []);
 
-      // The couple bow out, then the arch behind them widens into the invitation.
-      const leaving = beat(p, 0.74, 0.84);
-      const open = ease((p - 0.8) / 0.2);
-      stage.style.clipPath = open > 0 ? archWindow(stage.clientWidth, stage.clientHeight, open) : '';
-      parts('scene').style.opacity = String(1 - leaving);
+  useEffect(() => {
+    // Late fonts and turned phones move the portrait's place, so every part of the invitation is watched.
+    const resized = new ResizeObserver(measure);
+    resized.observe(floor.current!);
+    for (const part of slot.current!.parentElement!.children) resized.observe(part);
+    return () => resized.disconnect();
+  }, [measure]);
 
-      const approach = beat(p, 0, 0.26);
-      const turn = beat(p, 0.26, 0.64) * Math.PI * 2;
-      const finish = beat(p, 0.6, 0.72);
-      const depth = Math.sin(turn);
-      const facing = Math.cos(turn);
-      const breath = Math.sin(t * 1.65);
-      const sway = Math.sin(p * 6 * Math.PI) * (1 - finish) + breath * 0.58;
-      const radius = 82 - 37 * approach + 20 * finish;
-      const center = 210 + 9 * sway;
-      const lift = Math.abs(depth) * 10 + breath * breath * 2.6;
-      // They look narrowest when one passes directly behind the other.
-      const width = (0.46 + 0.54 * Math.abs(facing)) * (facing < 0 ? -1 : 1);
-      const bride = { x: center - radius * facing, y: 365 + 12 * depth - lift, width, size: 1 + depth * 0.072 };
-      const groom = { x: center + radius * facing, y: 365 - 12 * depth - lift, width, size: 1 - depth * 0.072 };
-      placeFigures(parts, bride, groom);
-      const pair = parts('pair');
-      const front = parts(depth >= 0 ? 'bride' : 'groom');
-      if (front !== pair.lastElementChild) pair.append(front);
+  // The film waits until the page itself has finished loading.
+  useEffect(() => {
+    let timer = 0;
+    const soon = () => (timer = window.setTimeout(film.load, 400));
+    if (document.readyState === 'complete') soon();
+    else window.addEventListener('load', soon, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('load', soon);
+    };
+  }, [film.load]);
 
-      const lean = 9 * (1 - finish) * facing;
-      pose(parts('brideHead'), `rotate(${lean + sway * 4} 0 -237)`);
-      pose(parts('groomHead'), `rotate(${-lean + sway * 4} 0 -246)`);
-      pose(parts('stride'), `rotate(${8 * depth + 3 * sway} 0 -153)`);
-      const flutter = 2.7 * Math.sin(t * 1.65 - 0.7);
-      pose(
-        parts('skirt'),
-        `skewX(${-depth * 10 + sway * 3 + flutter}) translate(${-30 * depth + 9 * sway + 3 * flutter} 0)`,
-      );
-      // Hands go up before they pass, so an arm never crosses a face.
-      const raise = ease(Math.sin(turn / 2) * 1.7);
-      joinHands(
-        parts,
-        bride,
-        groom,
-        { x: center + 33 * depth ** 5, y: 158 - 40 * approach - 84 * raise + 86 * finish },
-        raise,
-        facing,
-      );
-      parts('halo').style.opacity = String(0.66 + 0.22 * approach + 0.12 * breath);
-      const sparks = parts('sparks').children;
-      for (let i = 0; i < SPARKS; i++) {
-        const u = (i * 0.618 + p * 1.48 + t * (0.045 + (i % 4) * 0.009)) % 1;
-        const x = 24 + ((i * 137) % 368) + 16 * Math.sin(i + u * 6 + t * 0.4);
-        const spark = sparks[i] as SVGElement;
-        pose(spark, `translate(${x} ${393 - u * 371}) rotate(${u * 210 + i * 31}) scale(${0.35 + (i % 5) * 0.13})`);
-        spark.style.opacity = String(clamp(Math.sin(u * Math.PI) * (0.38 + 0.62 * raise)));
-      }
-    },
-    0.66,
-  );
+  useScene(track, (p) => {
+    // Guests who prefer less motion get the opening and the invitation as two still pages.
+    if (prefersReducedMotion()) return;
+    if (!journey.current) measure();
+    const place = journey.current!;
+    const stage = floor.current!;
+
+    if (p > 0.02 && !visited.current) {
+      visited.current = true;
+      film.play();
+    } else if (p === 0 && finished.current) {
+      // Back at the top: the drawing returns, ready to be opened again.
+      visited.current = finished.current = false;
+      setOpened(false);
+      film.rewind();
+    }
+    if (p > 0.9) finished.current = true;
+    if (p > 0.9 !== arrived) setArrived(p > 0.9);
+
+    stage.style.setProperty('--words', String(1 - beat(p, 0.16, 0.4)));
+    stage.inert = p > 0.4;
+
+    const travel = beat(p, 0.32, 0.94);
+    const scale = lerp(1, place.scale, travel);
+    const x = place.dx * travel;
+    const y = place.dy * travel;
+    portrait.current!.style.transform = travel ? `translate(${x}px, ${y}px) scale(${scale})` : '';
+
+    // The dark parts around the portrait, and widens until the whole invitation shows.
+    const open = beat(p, 0.4, 1);
+    const half = (place.size * scale) / 2;
+    const cx = place.x + x + half;
+    const cy = place.y + y + half;
+    const cover = Math.max(Math.hypot(place.width / 2, cy), (place.height - cy) / 1.5) + 12;
+    const wall = `M-9-9H${place.width + 9}V${place.height + 9}H-9Z`;
+    curtain.current!.setAttribute('d', open ? wall + arch(cx, cy, lerp(half * 0.98, cover, open)) : wall);
+    curtain.current!.style.visibility = open === 1 ? 'hidden' : '';
+  });
+
+  const enter = useCallback((milliseconds: number) => {
+    const opening = prefersReducedMotion() ? floor.current! : track.current!;
+    const end = opening.offsetHeight - (prefersReducedMotion() ? 0 : window.innerHeight);
+    if (prefersReducedMotion()) window.scrollTo({ top: end, behavior: 'instant' });
+    else if (window.scrollY < end) glideTo(end, milliseconds);
+  }, []);
+
+  // After a tap the couple dance for a moment, then the invitation opens by itself.
+  useEffect(() => {
+    if (!opened) return;
+    const timer = setTimeout(
+      () => {
+        if (window.scrollY < window.innerHeight * 0.1) enter(2800);
+      },
+      film.live ? DANCE : PATIENCE,
+    );
+    return () => clearTimeout(timer);
+  }, [opened, film.live, enter]);
 
   // The tap itself also starts the song: see useSong.
-  const open = () =>
-    window.scrollTo({
-      top: track.current!.offsetHeight - (prefersReducedMotion() ? 0 : window.innerHeight),
-      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
-    });
+  const tap = () => {
+    if (opened || prefersReducedMotion()) return enter(2000);
+    setOpened(true);
+    visited.current = true;
+    film.play();
+  };
 
   return (
-    <section className="opening" ref={track} aria-label="Welcome">
-      <div className="opening-floor" ref={floor}>
-        <p className="opening-invite">You’re invited</p>
-        <h2 className="script opening-names">
-          {couple.groom} <span>&amp;</span> {couple.bride}
-        </h2>
-        <svg
-          className="opening-duet"
-          viewBox="0 0 420 414"
-          role="img"
-          aria-label="A bride in a flowing white gown and a groom in a gold-trimmed suit dance together"
-        >
-          <g data-part="scene">
-            <ellipse data-part="halo" cx="210" cy="209" rx="220" ry="210" fill="url(#aura)" />
-            <g stroke="#B88A2D" fill="none" strokeWidth=".9">
-              <path d="M52 336V177a158 158 0 0 1 316 0v159M43 302V177A167 167 0 0 1 177 13M377 302V177A167 167 0 0 0 243 13" />
-              <ellipse cx="210" cy="370" rx="163" ry="19" opacity=".58" />
-              <ellipse cx="210" cy="370" rx="124" ry="11" opacity=".4" />
-            </g>
-            <use href="#glint" transform="translate(210 19) scale(1.7)" />
-            <use href="#glint" transform="translate(52 266)" />
-            <use href="#glint" transform="translate(368 217)" />
-            <g data-part="sparks">
-              {Array.from({ length: SPARKS }, (_, i) => (
-                <use key={i} href={i % 3 ? '#glint' : '#rose'} opacity="0" />
-              ))}
-            </g>
-            <g data-part="pair" strokeLinecap="round" strokeLinejoin="round">
-              <Groom />
-              <Bride />
-            </g>
-            <JoinedArms />
-          </g>
-        </svg>
-        <button className="button button-outline" onClick={open}>
-          Open with music
-        </button>
+    <div className="prologue">
+      <div className="prologue-stage">
+        <section className="opening" ref={floor} aria-label="Welcome">
+          <svg className="opening-curtain" aria-hidden="true">
+            <path ref={curtain} d="M-9-9H9999V9999H-9Z" fillRule="evenodd" />
+          </svg>
+          <p className="opening-words opening-invite">You’re invited</p>
+          <h2 className="opening-words opening-names script">
+            <span>{couple.groom}</span>{' '}
+            <span>
+              <b>&amp;</b> {couple.bride}
+            </span>
+          </h2>
+          <div
+            className={`portrait ${film.live ? 'film-live' : ''} ${arrived ? 'portrait-arrived' : ''}`}
+            ref={portrait}
+          >
+            <div className="arch-frame" role="img" aria-label="A bride and groom walk towards each other in front of a church, and dance">
+              {still ? <Still name="dance" alt="" /> : <video {...film.screen} />}
+              <img className="drawing" src={media('dance.svg')} alt="" fetchPriority="high" />
+              {heroPhoto && <img className="hero-photo" src={`photos/${heroPhoto}`} alt="" loading="lazy" />}
+            </div>
+            <Sprig className="sprig-left" />
+            <Sprig className="sprig-right" />
+          </div>
+          <button className="opening-words button button-outline" onClick={tap}>
+            {opened ? 'See the invitation' : 'Open with music'}
+          </button>
+        </section>
+        <Hero slot={slot} />
       </div>
-    </section>
+      <div className="prologue-travel" />
+      <div className="prologue-track" ref={track} />
+    </div>
   );
 }

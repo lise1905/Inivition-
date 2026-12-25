@@ -1,46 +1,44 @@
-import type { ReactNode, Ref, RefObject } from 'react';
-import type { Chapter } from '../content';
+import type { ReactNode, RefObject } from 'react';
+import type { Beat, Chapter } from '../content';
+import { usePinned } from '../hooks/usePinned';
+import Film from './Film';
+
+export function ChapterWords({ chapter, id }: { chapter: Chapter; id?: string }) {
+  return (
+    <div className="chapter-words">
+      <p className="chapter-number">
+        {chapter.number}: {chapter.label}
+      </p>
+      <h3 className="script" id={id}>
+        {chapter.title}
+      </h3>
+      <p>{chapter.text}</p>
+    </div>
+  );
+}
 
 interface Props {
-  name: string;
+  name: 'rings' | 'marriage';
   chapter: Chapter;
-  /** Short lines shown one at a time while the scene plays. */
-  beats: string[];
+  label: string;
+  beats: Beat[];
   track: RefObject<HTMLElement | null>;
-  stage: Ref<HTMLDivElement>;
   children: ReactNode;
 }
 
-/** A tall section whose screen-high stage stays put while scrolling plays the animation. */
-export default function Scene({ name, chapter, beats, track, stage, children }: Props) {
+/** A chapter told by a film. The page rests on it for a moment while the guest scrolls past. */
+export default function Scene({ name, chapter, label, beats, track, children }: Props) {
+  const pinned = usePinned(track);
   return (
-    <article className={`scene scene-${name}`} ref={track} aria-labelledby={`${name}-title`}>
-      <div className="scene-stage" ref={stage}>
-        <header className="scene-head">
-          <p className="chapter-number">
-            {chapter.number}: {chapter.label}
-          </p>
-          <h3 className="script" id={`${name}-title`}>
-            {chapter.title}
-          </h3>
-        </header>
-        {children}
-        <div className="scene-captions">
-          {beats.map((line) => (
-            <p key={line} className="scene-beat">
-              {line}
-            </p>
-          ))}
-          <p className="scene-beat scene-text">{chapter.text}</p>
+    <article className={`scene ${pinned ? 'pinned' : ''}`} ref={track} aria-labelledby={`${name}-title`}>
+      <div className="chapters-stage">
+        <div className="chapter chapter-open">
+          <Film name={name} label={label} beats={beats}>
+            {children}
+          </Film>
+          <ChapterWords chapter={chapter} id={`${name}-title`} />
         </div>
       </div>
     </article>
   );
-}
-
-/** Shows caption `index` and hides the others. */
-export function showBeat(stage: HTMLElement, index: number) {
-  if (stage.dataset.beat === String(index)) return;
-  stage.dataset.beat = String(index);
-  stage.querySelectorAll('.scene-beat').forEach((line, i) => line.classList.toggle('scene-beat-on', i === index));
 }

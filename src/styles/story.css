@@ -3,86 +3,100 @@
 .chapter-number { color: var(--shine); font-size: 1.1rem; }
 .story .script { font-size: clamp(2.7rem, 11vw, 4.8rem); line-height: 1.02; }
 
-.story > h2:has(+ .chapters-pinned) { margin-bottom: -5svh; }
-
-/* Chapters One to Three share one screen */
+/* Every chapter is a picture in the church arch with its words below, or beside it on wide screens. */
 .chapters-stage { display: grid; gap: 72px; padding: 40px var(--gutter) 120px; }
-.chapter { display: grid; justify-items: center; align-content: center; gap: 22px; }
-.chapter .arch-frame { width: min(62vw, 35svh, 340px); }
-.chapter-words { display: grid; gap: 10px; max-width: 42ch; }
-.chapters-pinned { height: 330vh; height: 330svh; }
-.chapters-pinned .chapters-stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding-block: 24px 96px; }
-.chapters-pinned .chapter { grid-area: 1 / 1; opacity: 0; visibility: hidden; }
-.chapters-pinned .chapter-open { opacity: 1; visibility: visible; }
-@media (min-width: 860px) {
-  .chapter { grid-template-columns: auto minmax(0, 44ch); justify-content: center; gap: clamp(48px, 8vw, 120px); align-items: center; }
-  .chapter .arch-frame { width: min(30vw, 48svh, 420px); }
-  .chapter-words { gap: 18px; text-align: left; }
+.chapter { display: grid; grid-template: auto auto / minmax(0, 1fr); justify-items: center; gap: 16px; }
+.chapter-words { display: grid; gap: 8px; max-width: 42ch; }
+
+/* The arch fills whatever room the words leave, keeping its 4:5 shape. */
+.picture {
+  --caption: 0px;
+  container-type: size;
+  width: 100%;
+  height: min(62vh, 120vw);
+  height: min(62svh, 120vw);
+  display: grid;
+  align-content: center;
+  justify-items: center;
 }
+.picture > * { width: min(100cqw - 4px, (100cqh - var(--caption) - 4px) * .8, 500px); }
+
+/* The page rests on each part of the story while the guest scrolls through it. */
+.pinned .chapters-stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding-block: 20px 92px; }
+.pinned .chapter { grid-area: 1 / 1; grid-template-rows: minmax(200px, 1fr) auto; min-height: 0; }
+.pinned .picture { height: 100%; }
+.chapters.pinned { height: 330vh; height: 330svh; }
+.chapters.pinned .chapter { opacity: 0; visibility: hidden; }
+.chapters.pinned .chapter-open { opacity: 1; visibility: visible; }
+.scene.pinned { height: 190vh; height: 190svh; }
 
 @media (max-width: 859px) and (max-height: 740px) {
-  .chapter { gap: 12px; }
-  .chapter .arch-frame { width: 25svh; }
-  .chapter-words { gap: 4px; line-height: 1.4; }
+  .chapter { gap: 10px; }
+  .chapter-words { gap: 3px; line-height: 1.38; }
   .story .script { font-size: clamp(2.2rem, 11vw, 2.6rem); }
 }
+@media (min-width: 860px), (max-height: 480px) and (orientation: landscape) {
+  .chapter, .pinned .chapter { grid-template: minmax(200px, 1fr) / repeat(2, minmax(0, 1fr)); align-items: center; column-gap: clamp(24px, 6vw, 96px); }
+  .picture { justify-items: end; }
+  .chapter-words { justify-self: start; gap: clamp(6px, 2svh, 18px); text-align: left; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .pinned .chapters-stage { padding-block: 10px 74px; }
+  .story .script { font-size: 2.2rem; }
+  .chapter-words { line-height: 1.35; }
+}
 
-/* Pictures wake up while their chapter is open */
-.draw path { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.star-born, .bead, .lamps { transform-box: fill-box; transform-origin: center; }
+/* Films */
+.film { --caption: 54px; }
+.film figcaption { display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; text-align: left; }
+.film-line { color: var(--shine); font-size: 1.2rem; line-height: 1.2; }
+.film-button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--shine); box-shadow: inset 0 0 0 1.5px var(--gold); }
+
+.doors { perspective: 1100px; }
+.doors::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, #fff6d6, #f7d774 24%, #b88a2d 52%, #4a3020);
+}
+.door { position: absolute; top: 0; width: 50.3%; height: 100%; backface-visibility: visible; }
+.door-left { left: 0; transform-origin: 0 50%; }
+.door-right { right: 0; transform-origin: 100% 50%; }
+.film-live .doors::before, .film-live .door { opacity: 0; }
+.film-live .door-left { transform: rotateY(101deg); }
+.film-live .door-right { transform: rotateY(-101deg); }
+.still-ready ~ .doors { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   /* The old chapter leaves before the new one arrives, so their words never overlap. */
-  .chapters-pinned .chapter { transition: opacity .2s, visibility 0s .2s; }
-  .chapters-pinned .chapter-open { transition: opacity .45s .2s, visibility 0s .2s; }
-  .draw path { transition: stroke-dashoffset 1.8s .3s ease-in-out; }
-  .chapters-pinned .chapter:not(.chapter-open) .draw path { stroke-dashoffset: 1; transition: none; }
-  .bead, .lamps { transition: opacity .5s; }
-  .chapters-pinned .chapter:not(.chapter-open) :is(.bead, .lamps) { opacity: 0; transition: none; }
-  .lamps { transition-delay: 1.4s; }
-  .chapter-open .star-born { animation: star 1.1s 1.6s cubic-bezier(.3, 1.6, .6, 1) backwards; }
-  .swing { animation: swing 3.6s ease-in-out infinite; }
-  .palm-crown { animation: swing 5s ease-in-out infinite; transform-origin: 0 -108px; }
+  .chapters.pinned .chapter { transition: opacity .2s, visibility 0s .2s; }
+  .chapters.pinned .chapter-open { transition: opacity .45s .2s, visibility 0s .2s; }
+
+  /* A chapter wakes: the gold lines draw themselves, then give way to the photograph. */
+  .ink { stroke-dasharray: 3; stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s ease-in-out; }
+  .bead, .lamplight { transition: opacity .6s; }
+  .lamplight { transition-delay: 1.5s; }
+  .chapter-awake .star-born { animation: star 1.1s 1.6s cubic-bezier(.3, 1.6, .6, 1) backwards; }
+  .chapter-awake .still-ready ~ .drawing { transition: opacity 1.7s 2.3s ease-in-out; }
+  .chapter-awake :is(.still, .light) { animation: closer 18s 2.3s ease-out both; }
+  .flicker { animation: glow 3.1s ease-in-out infinite; }
+  .chapters .chapter:not(.chapter-awake) .drawing { opacity: 1; transition: opacity 0s .3s; }
+  .chapters .chapter:not(.chapter-awake) .ink { stroke-dashoffset: 3; transition: stroke-dashoffset 0s .3s; }
+  .chapters .chapter:not(.chapter-awake) :is(.bead, .lamplight) { opacity: 0; transition: opacity 0s .3s; }
+
+  .film-line { animation: line-in .6s ease-out; }
+  .door { transition: transform 1s, opacity .3s; }
+  .film-live .door { transition: transform 2.4s .25s cubic-bezier(.45, .05, .35, 1), opacity .5s 2s; }
+  .film-live .doors::before { transition: opacity 1.5s .55s ease-in; }
 }
 @keyframes star { from { opacity: 0; scale: 0; } }
-@keyframes swing { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
-
-/* Chapters Four and Five: the ring exchange and the marriage */
-.scene-rings { height: 480vh; height: 480svh; }
-.scene-marriage { height: 540vh; height: 540svh; }
-.scene-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: clamp(16px, 4svh, 44px) var(--gutter) 88px;
-  overflow: hidden;
-}
-.scene-head { position: relative; z-index: 1; }
-.scene-art { flex: 1 1 0; min-height: 0; width: 100%; overflow: visible; }
-.scene-captions { position: relative; z-index: 1; display: grid; align-items: center; width: min(100%, 60ch); min-height: 5.6em; }
-.scene-beat { grid-area: 1 / 1; opacity: 0; font-size: 1.3rem; line-height: 1.35; transition: opacity .3s; }
-.scene-text { font-size: 1.125rem; line-height: 1.5; }
-.scene-beat-on { opacity: 1; transition: opacity .5s .2s; }
-.box-monogram { font: 34px var(--script); fill: var(--yellow); }
-.scene-marriage .scene-head { text-shadow: 0 0 14px #1a1612, 0 0 30px #1a1612; }
-.scene-marriage .scene-captions { text-shadow: 0 0 10px #1a120c, 0 0 20px #1a120c; }
-/* A phone held sideways: the drawing takes the full height, with the words beside it */
-@media (max-height: 480px) and (orientation: landscape) {
-  .scene-stage { display: grid; grid-template: 1fr 1fr / 1.15fr 1fr; justify-items: center; gap: 8px 16px; padding: 10px var(--gutter) 78px; }
-  .scene-head { grid-area: 1 / 2; align-self: end; }
-  .scene-art { grid-area: 1 / 1 / 3 / 2; height: 100%; }
-  .scene-captions { grid-area: 2 / 2; align-items: start; }
-  .scene-stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #1a161200 46%, #1a1612e0 62%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .story > h2:has(+ .chapters-pinned) { margin-bottom: 0; }
-  .chapters-pinned, .scene-rings, .scene-marriage { height: auto; }
-  .chapters-pinned .chapters-stage { position: relative; height: auto; }
-  .chapters-pinned .chapter { grid-area: auto; opacity: 1; visibility: visible; }
-  .scene-stage { position: relative; }
+@keyframes closer { to { transform: scale(1.07); } }
+@keyframes line-in { from { opacity: 0; } }
+@keyframes glow {
+  0%, 100% { opacity: .3; transform: scale(.95); }
+  22% { opacity: .5; transform: scale(1.03); }
+  43% { opacity: .34; transform: scale(.97); }
+  68% { opacity: .58; transform: scale(1.06); }
 }
 
 .timeline {
@@ -103,7 +117,21 @@
   border-radius: 3px;
   background: linear-gradient(var(--yellow), var(--yellow)) left / calc(var(--fill, 0) * 100%) 100% no-repeat, #b88a2d66;
 }
-.timeline [aria-current], .timeline button:hover { color: var(--shine); }
-.timeline [aria-current] { font-weight: 700; }
+.timeline [aria-current] { color: var(--shine); font-weight: 700; }
 @media (max-width: 350px) { .timeline { gap: 3px; } .timeline button { font-size: .7rem; } }
 @media (min-width: 860px) { .timeline { padding-inline: max(90px, (100% - 900px) / 2); } }
+
+@media (hover: hover) {
+  .film-button:hover { background: var(--yellow); color: var(--espresso); }
+  .timeline button:hover { color: var(--shine); }
+}
+
+/* Without scripts every chapter is simply one below the other. */
+@media (scripting: none) {
+  .chapters.pinned, .scene.pinned { height: auto; }
+  .pinned .chapters-stage { position: static; height: auto; padding-block: 40px 72px; }
+  .chapters.pinned .chapter { grid-area: auto; opacity: 1; visibility: visible; }
+  .pinned .picture { height: min(62svh, 120vw); }
+  .chapters .chapter:not(.chapter-awake) .drawing { opacity: 0; }
+  .film figcaption, .timeline { display: none; }
+}

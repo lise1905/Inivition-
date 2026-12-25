@@ -1,66 +1,65 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import StoryArt from '../art/StoryArt';
-import { chapters } from '../content';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import Doors from '../art/Doors';
+import StoryArt, { StoryLight } from '../art/StoryArt';
+import type { OpenPhoto } from '../components/Lightbox';
+import Scene, { ChapterWords } from '../components/Scene';
+import Still from '../components/Still';
+import { chapters, marriageBeats, ringBeats } from '../content';
+import { usePinned } from '../hooks/usePinned';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
 import { sceneProgress, useScene } from '../hooks/useScene';
-import type { OpenPhoto } from '../components/Lightbox';
-import Marriage from './Marriage';
-import RingExchange from './RingExchange';
+import { media } from '../lib/media';
 
 const early = chapters.slice(0, 3);
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function EarlyChapters({ track, openPhoto }: { track: RefObject<HTMLDivElement | null>; openPhoto: OpenPhoto }) {
-  const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [pinned, setPinned] = useState(true);
-
-  // Very short screens and large text fall back to a plain stacked layout, so nothing is cut off.
-  useBrowserLayoutEffect(() => {
-    const measure = () => {
-      const pages = [...stage.current!.querySelectorAll<HTMLElement>('.chapter')];
-      const tallest = Math.max(...pages.map((page) => page.scrollHeight));
-      setPinned(tallest <= window.innerHeight - 150);
-    };
-    measure();
-    document.fonts.ready.then(measure);
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, []);
+  const [onScreen, setOnScreen] = useState(false);
+  const pinned = usePinned(track);
 
   useScene(track, (p) => setActive(Math.min(early.length - 1, Math.floor(p * early.length))), 0);
 
+  // Pictures begin to draw themselves once they are properly in view, and start again on the next visit.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '0px 0px -45%' });
+    observer.observe(track.current!);
+    return () => observer.disconnect();
+  }, [track]);
+
   return (
-    <div className={`chapters ${pinned ? 'chapters-pinned' : ''}`} ref={track}>
-      <div className="chapters-stage" ref={stage}>
-        {early.map((chapter, i) => (
-          <article
-            key={chapter.title}
-            className={`chapter ${i === active || !pinned ? 'chapter-open' : ''}`}
-            inert={pinned && i !== active}
-          >
-            <div className="arch-frame">
-              {chapter.photo ? (
-                <button
-                  className="photo-button"
-                  aria-label={`Enlarge photo: ${chapter.title}`}
-                  onClick={() => openPhoto({ src: `photos/${chapter.photo}`, alt: chapter.title })}
-                >
-                  <img loading="lazy" decoding="async" src={`photos/${chapter.photo}`} alt={chapter.title} />
-                </button>
-              ) : (
-                <StoryArt index={i} />
-              )}
-            </div>
-            <div className="chapter-words">
-              <p className="chapter-number">
-                {chapter.number}: {chapter.label}
-              </p>
-              <h3 className="script">{chapter.title}</h3>
-              <p>{chapter.text}</p>
-            </div>
-          </article>
-        ))}
+    <div className={`chapters ${pinned ? 'pinned' : ''}`} ref={track}>
+      <div className="chapters-stage">
+        {early.map((chapter, i) => {
+          const open = !pinned || i === active;
+          return (
+            <article
+              key={chapter.title}
+              className={`chapter ${open ? 'chapter-open' : ''} ${open && onScreen ? 'chapter-awake' : ''}`}
+              inert={!open}
+            >
+              <div className="picture">
+                <div className="arch-frame">
+                  {chapter.photo ? (
+                    <button
+                      className="photo-button"
+                      aria-label={`Enlarge photo: ${chapter.title}`}
+                      onClick={() => openPhoto({ src: `photos/${chapter.photo}`, alt: chapter.title })}
+                    >
+                      <img loading="lazy" decoding="async" src={`photos/${chapter.photo}`} alt={chapter.title} />
+                    </button>
+                  ) : (
+                    <>
+                      <Still name={`chapter-${i + 1}`} alt="" />
+                      <StoryLight index={i} />
+                      <StoryArt index={i} />
+                    </>
+                  )}
+                </div>
+              </div>
+              <ChapterWords chapter={chapter} />
+            </article>
+          );
+        })}
       </div>
     </div>
   );
@@ -99,12 +98,14 @@ function Timeline({ tracks }: { tracks: RefObject<HTMLElement | null>[] }) {
   const go = (index: number) => {
     const inFirst = index < early.length;
     const track = tracks[inFirst ? 0 : index - early.length + 1].current!;
+    const behavior = prefersReducedMotion() ? 'instant' : 'smooth';
+    if (!track.classList.contains('pinned')) {
+      track.querySelectorAll('.chapter')[inFirst ? index : 0].scrollIntoView({ behavior });
+      return;
+    }
     const { top, height } = track.getBoundingClientRect();
     const share = inFirst ? (index + 0.4) / early.length : 0.02;
-    window.scrollTo({
-      top: window.scrollY + top + (height - window.innerHeight) * share,
-      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
-    });
+    window.scrollTo({ top: window.scrollY + top + (height - window.innerHeight) * share, behavior });
   };
 
   return (
@@ -127,8 +128,24 @@ export default function Story({ openPhoto }: { openPhoto: OpenPhoto }) {
     <section className="story" id="story" aria-labelledby="story-title">
       <h2 id="story-title">Our story</h2>
       <EarlyChapters track={first} openPhoto={openPhoto} />
-      <RingExchange track={rings} />
-      <Marriage track={marriage} />
+      <Scene
+        name="rings"
+        chapter={chapters[3]}
+        beats={ringBeats}
+        track={rings}
+        label="Two gold rings lie side by side, hers engraved Ligin and his engraved Lis. He places hers on her hand, she places his on his, and their hands come to rest together"
+      >
+        <img className="drawing" src={media('rings.svg')} alt="" loading="lazy" />
+      </Scene>
+      <Scene
+        name="marriage"
+        chapter={chapters[4]}
+        beats={marriageBeats}
+        track={marriage}
+        label="A cartoon film. Church doors open onto the altar. He lifts the minnu, ties it around her neck, and they rest their foreheads together"
+      >
+        <Doors />
+      </Scene>
       <Timeline tracks={tracks} />
     </section>
   );

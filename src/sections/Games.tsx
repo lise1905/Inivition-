@@ -62,7 +62,7 @@ function TicTacToe() {
             disabled={mark !== null || over}
             onClick={() => play(i)}
           >
-            {mark !== null && teams[mark].player}
+            {mark !== null && <span className="mark">{teams[mark].player}</span>}
           </button>
         ))}
       </div>
@@ -97,6 +97,8 @@ function Pairs() {
   const [cards, setCards] = useState(inOrder);
   const [found, setFound] = useState<Record<number, Team>>({});
   const [open, setOpen] = useState<number[]>([]);
+  // The last pair that did not match keeps its pictures, so they stay visible while the cards turn back.
+  const [closing, setClosing] = useState<number[]>([]);
   const [turn, setTurn] = useState<Team>(0);
   // Shuffle in the browser, so the prebuilt page and the live page start out identical.
   useEffect(() => setCards(shuffle()), []);
@@ -108,7 +110,10 @@ function Pairs() {
       () => {
         setOpen([]);
         if (cards[a] === cards[b]) setFound((f) => ({ ...f, [cards[a]]: turn }));
-        else setTurn(other(turn));
+        else {
+          setClosing(open);
+          setTurn(other(turn));
+        }
       },
       cards[a] === cards[b] ? 450 : 1000,
     );
@@ -125,6 +130,7 @@ function Pairs() {
   const again = () => {
     setFound({});
     setOpen([]);
+    setClosing([]);
     setTurn(0);
     setCards(shuffle());
   };
@@ -154,7 +160,7 @@ function Pairs() {
               <span className="card-inner">
                 <span className="card-back" />
                 <span className="card-face">
-                  {up && (
+                  {(up || closing.includes(i)) && (
                     <svg viewBox="0 0 50 50" aria-hidden="true">
                       {symbols[symbol].art}
                     </svg>
