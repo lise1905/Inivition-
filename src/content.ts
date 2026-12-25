@@ -1,0 +1,144 @@
+// Everything a guest reads lives here. Edit this file to change wording, dates, places or photos.
+
+export interface EventDetails {
+  id: 'betrothal' | 'wedding';
+  name: string;
+  /** The +05:30 offset keeps both events on India Standard Time for guests anywhere in the world. */
+  start: string;
+  weekday: string;
+  day: string;
+  month: string;
+  time: string;
+  church: string;
+  map: string;
+}
+
+export interface Chapter {
+  number: string;
+  label: string;
+  title: string;
+  text: string;
+  /**
+   * File name inside public/photos, e.g. 'chapter-1.jpg'. Leave empty to show the illustration.
+   * Chapters Four and Five play the ring exchange and marriage instead of a picture.
+   */
+  photo?: string;
+}
+
+export const couple = { groom: 'Ligin', bride: 'Lis' };
+
+export const site = {
+  title: 'Ligin & Lis | January 2027',
+  description:
+    'Together with our families, we invite you to celebrate our betrothal on 16 January and our wedding on 25 January 2027.',
+  /** Full web address once the page is hosted. WhatsApp needs it to show the preview picture. */
+  url: '',
+};
+
+export const song = { title: 'A Thousand Years', src: 'audio/a-thousand-years.mp3' };
+
+/** Main photo: a file name inside public/photos, e.g. 'hero.jpg'. Empty shows the gold monogram. */
+export const heroPhoto = '';
+
+export const invitation =
+  'Together with our families, we invite you to celebrate our betrothal and wedding.';
+
+export const events: [EventDetails, EventDetails] = [
+  {
+    id: 'betrothal',
+    name: 'Betrothal',
+    start: '2027-01-16T11:30:00+05:30',
+    weekday: 'Saturday',
+    day: '16',
+    month: 'January 2027',
+    time: '11:30 AM IST',
+    church: 'Mary Matha Church, Kuttoor',
+    map: 'https://share.google/2znrKUQnD4rq7Bd9W',
+  },
+  {
+    id: 'wedding',
+    name: 'Wedding',
+    start: '2027-01-25T11:30:00+05:30',
+    weekday: 'Monday',
+    day: '25',
+    month: 'January 2027',
+    time: '11:30 AM IST',
+    church: 'Assumption Syro-Malabar Forane Church, Erumely',
+    map: 'https://share.google/wRlqNBQVOmP44c2ZR',
+  },
+];
+
+export const chapters: Chapter[] = [
+  {
+    number: 'Chapter One',
+    label: 'First Whisper',
+    title: 'Written by Grace',
+    text: 'Long before our paths crossed, God was quietly preparing our hearts for each other—bringing two separate lives together in His perfect time.',
+    photo: '',
+  },
+  {
+    number: 'Chapter Two',
+    label: 'The Fixation',
+    title: 'Two Families Say Yes',
+    text: 'On May 9, with joyful hearts and thankful prayers, our families came together to fix our union—turning a quiet hope into a blessed date to remember.',
+    photo: '',
+  },
+  {
+    number: 'Chapter Three',
+    label: 'Family Blessing',
+    title: 'Surrounded in Prayer',
+    text: 'Through the constant prayers, love, and guidance of our parents and loved ones, our journey grew stronger and blossomed into a sacred calling.',
+    photo: '',
+  },
+  {
+    number: 'Chapter Four',
+    label: 'The Betrothal',
+    title: 'A Covenant of Faith',
+    text: 'Standing before God and our loved ones, we take our first sacred step together—promising our hearts in faith, humility, and lasting love.',
+  },
+  {
+    number: 'Chapter Five',
+    label: 'The Wedding',
+    title: 'Blessed as One',
+    text: 'United in Christ, two lives become one. We humbly seek your prayers and would be deeply blessed by your presence as our forever begins.',
+  },
+];
+
+/** Lines shown while the ring exchange plays. The last beat shows the chapter text. */
+export const ringBeats = [
+  'Two rings, blessed and waiting.',
+  'He places a ring on her hand.',
+  'She places a ring on his.',
+];
+
+/** Lines shown while the marriage plays. The last beat shows the chapter text. */
+export const marriageBeats = [
+  'The church doors open.',
+  'They meet before the altar.',
+  'He ties the minnu.',
+];
+
+/** One tap fills the message box. Guests can edit the words before sending. */
+export const blessingStarters = [
+  { label: 'A prayer', text: 'May God bless your marriage and keep you close to each other and to Him.' },
+  { label: 'A wish', text: 'Wishing you a lifetime of love, laughter and patience with each other.' },
+  { label: 'From far away', text: 'We cannot be there in person, but our prayers are with you both on your day.' },
+];
+
+export const teams = [
+  { player: 'Lis', name: 'Lisinte Kedikall', side: 'Bride’s team' },
+  { player: 'Ligin', name: 'Liginite Changayiii', side: 'Groom’s team' },
+] as const;
+
+/**
+ * Guestbook connection. While these are empty, wishes are saved only in each guest's own browser.
+ * Setup steps are in README.md. This is the public web config; never paste a private key here.
+ */
+export const firebaseConfig = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: '',
+};

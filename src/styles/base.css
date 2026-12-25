@@ -1,0 +1,162 @@
+@font-face {
+  font-family: Allura;
+  src: url('@fontsource/allura/files/allura-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Marcellus;
+  src: url('@fontsource/marcellus/files/marcellus-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Golden Yellow & Espresso */
+:root {
+  --ivory: #faf6f0;
+  --espresso: #1a1612;
+  --yellow: #e5b842;
+  --gold: #b88a2d;
+  --bronze: #7a5614;
+  --ink: #352e28;
+  --shine: #f7d774;
+  --carved: Marcellus, Georgia, 'Times New Roman', serif;
+  --script: Allura, 'Segoe Script', 'Brush Script MT', cursive;
+  --plain: 'Alegreya Sans', 'Segoe UI', Arial, sans-serif;
+  --gutter: clamp(18px, 5vw, 48px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font: 400 1.125rem/1.55 var(--plain);
+  text-align: center;
+}
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { font-family: var(--carved); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+h2 { font-size: clamp(2.2rem, 7vw, 3.5rem); }
+h3 { font-size: clamp(1.7rem, 5vw, 2.2rem); }
+p { text-wrap: pretty; }
+a { color: inherit; }
+img, svg { display: block; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+address { font-style: normal; }
+:focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; }
+.opening, .story, .games, .lightbox { --focus: var(--shine); }
+:is(.opening, .story, .games, .lightbox) :focus-visible { outline-color: var(--shine); }
+
+.script { font-family: var(--script); }
+.defs { position: absolute; }
+
+.button {
+  display: inline-block;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--espresso);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .2s, color .2s;
+}
+.button:hover { background: var(--shine); }
+.button:disabled { opacity: .55; cursor: default; }
+.button-outline { background: none; color: var(--shine); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.button-outline:hover { background: var(--yellow); color: var(--espresso); }
+.button-quiet { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px var(--gold); }
+.button-quiet:hover { background: #e5b84233; }
+
+/* The church arch frames every picture. */
+.arch-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 6px solid var(--ivory);
+  border-radius: 999px 999px 10px 10px;
+  outline: 1.5px solid var(--gold);
+  background: var(--espresso);
+}
+.arch-frame > svg, .arch-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+.photo-button { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+
+.sprig { position: absolute; pointer-events: none; }
+.sprig-right { transform: scaleX(-1); }
+
+.round-button {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--espresso);
+  box-shadow: 0 0 0 1px var(--gold), 0 4px 14px #1a161240;
+}
+.music {
+  position: fixed;
+  z-index: 6;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.music [data-playing='true'] { background: var(--espresso); color: var(--yellow); }
+.music-note:empty { display: none; }
+.music-note {
+  max-width: 62vw;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.3;
+  box-shadow: 0 3px 14px #1a161233;
+}
+
+body:has(dialog[open]) { overflow: hidden; }
+.lightbox { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: #1a1612f2; }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox img { max-width: 96vw; max-height: 84dvh; object-fit: contain; }
+.lightbox-close { position: fixed; top: calc(16px + env(safe-area-inset-top)); right: 16px; font: 32px/1 Arial, sans-serif; }
+
+.dust, .confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.dust { z-index: 2; }
+.dust i { position: absolute; top: 0; color: var(--yellow); font-style: normal; opacity: 0; }
+.confetti { z-index: 7; }
+.confetti i { position: absolute; width: 6px; height: 10px; border-radius: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dust i { animation: drift linear infinite; }
+  .music [data-playing='true'] { animation: pulse 2s infinite; }
+  .twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+  .twinkle-late { animation-delay: -1.3s; }
+  .flame { animation: flicker 1.3s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@keyframes drift {
+  0% { transform: translateY(-5vh); }
+  15%, 80% { opacity: .45; }
+  100% { transform: translate(32px, 105vh) rotate(160deg); }
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 1px var(--gold), 0 0 0 9px #e5b84240; } }
+@keyframes twinkle { 50% { opacity: .25; } }
+@keyframes flicker {
+  0% { transform: scale(1, 1); }
+  45% { transform: scale(.88, 1.12) skewX(3deg); }
+  100% { transform: scale(1.06, .93) skewX(-4deg); }
+}

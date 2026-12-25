@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anyone can read and add wishes. Nobody can edit or delete them from the page.
+    match /wishes/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'message', 'createdAt', 'photo'])
+        && (!('photo' in request.resource.data) ||
+            (request.resource.data.photo is string
+             && request.resource.data.photo.size() <= 120000
+             && request.resource.data.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')))
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.createdAt == request.time;
+    }
+  }
+}

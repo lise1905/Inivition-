@@ -1,0 +1,49 @@
+/* Countdown: gold rings on a golden-yellow field */
+.countdown { padding: 64px var(--gutter) 72px; background: var(--yellow); color: var(--espresso); }
+.countdown-switch { display: inline-flex; margin: 20px 0 28px; padding: 4px; border-radius: 999px; background: #1a161218; }
+.countdown-switch button { padding: 10px 24px; border-radius: 999px; font-weight: 700; transition: background-color .2s, color .2s; }
+.countdown-switch [aria-pressed='true'] { background: var(--espresso); color: var(--shine); }
+.countdown-rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; margin: auto; }
+.countdown-ring { position: relative; aspect-ratio: 1; display: grid; align-content: center; }
+.countdown-days { grid-column: 1 / -1; width: min(62vw, 240px); margin: auto; }
+.countdown-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.countdown-ring circle { fill: none; }
+.ring-shadow { stroke: var(--bronze); stroke-width: 12; }
+.ring-band { stroke: url(#gold); stroke-width: 9; }
+.ring-shine { stroke: #fff6d6; stroke-width: 1; opacity: .7; }
+.ring-gem { transform-origin: 60px 60px; transition: transform 1s linear; }
+.ring-gem path { fill: #fff; stroke: var(--espresso); stroke-width: 1.4; }
+.countdown-number { font: clamp(1.7rem, 8vw, 2.6rem)/1 var(--carved); font-variant-numeric: tabular-nums; }
+.countdown-days .countdown-number { font-size: clamp(4rem, 20vw, 5.4rem); }
+.countdown-unit { font-size: 1rem; line-height: 1.2; }
+.countdown-days .countdown-unit { font-size: 1.25rem; }
+.countdown-when { margin-top: 28px; font-size: 1.2rem; }
+@media (min-width: 760px) {
+  .countdown-rings { grid-template-columns: 1.35fr 1fr 1fr 1fr; align-items: center; max-width: 900px; gap: 22px; }
+  .countdown-days { grid-column: auto; width: 100%; }
+  .countdown-number { font-size: 3.2rem; }
+}
+
+/* Celebrations: two arched panels that stand together like church doors */
+.events { padding: 84px var(--gutter) 96px; }
+.events h2 { margin-bottom: 40px; }
+.events-doors { display: grid; gap: 28px; max-width: 420px; margin: auto; }
+.event {
+  overflow: hidden;
+  scroll-margin-top: 20px;
+  border: 1.5px solid var(--gold);
+  border-radius: 999px 999px 14px 14px;
+  background: linear-gradient(#fff, #fffaf0);
+}
+.event-art { width: 100%; background: var(--espresso); }
+.event-body { display: grid; justify-items: center; gap: 12px; padding: 28px 20px 34px; }
+.event h3 { font-size: 2.3rem; }
+.event time { display: grid; }
+.event time strong { font-size: 1.2rem; }
+.event address { max-width: 25ch; min-height: 3.1em; display: grid; align-content: center; text-wrap: balance; }
+.event .button { width: min(100%, 250px); }
+@media (min-width: 760px) {
+  .events-doors { grid-template-columns: 1fr 1fr; gap: 10px; max-width: 860px; }
+  .event:first-child { border-radius: 430px 0 0 14px; }
+  .event:last-child { border-radius: 0 430px 14px 0; }
+}
