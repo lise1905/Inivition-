@@ -4,7 +4,7 @@ import StoryArt, { StoryLight } from '../art/StoryArt';
 import type { OpenPhoto } from '../components/Lightbox';
 import Scene, { ChapterWords } from '../components/Scene';
 import Still from '../components/Still';
-import { chapters, marriageBeats, ringBeats } from '../content';
+import { chapters, marriageBeats, rests, ringBeats } from '../content';
 import { usePinned } from '../hooks/usePinned';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
 import { sceneProgress, useScene } from '../hooks/useScene';
@@ -27,7 +27,7 @@ function EarlyChapters({ track, openPhoto }: { track: RefObject<HTMLDivElement |
   }, [track]);
 
   return (
-    <div className={`chapters ${pinned ? 'pinned' : ''}`} ref={track}>
+    <div className={`chapters ${pinned ? 'pinned' : ''}`} ref={track} data-rest={pinned ? rests.chapter * early.length : undefined}>
       <div className="chapters-stage">
         {early.map((chapter, i) => {
           const open = !pinned || i === active;
@@ -36,6 +36,7 @@ function EarlyChapters({ track, openPhoto }: { track: RefObject<HTMLDivElement |
               key={chapter.title}
               className={`chapter ${open ? 'chapter-open' : ''} ${open && onScreen ? 'chapter-awake' : ''}`}
               inert={!open}
+              data-rest={pinned ? undefined : rests.chapter}
             >
               <div className="picture">
                 <div className="arch-frame">
@@ -126,7 +127,9 @@ export default function Story({ openPhoto }: { openPhoto: OpenPhoto }) {
   const [tracks] = useState(() => [first, rings, marriage]);
   return (
     <section className="story" id="story" aria-labelledby="story-title">
-      <h2 id="story-title">Our story</h2>
+      <h2 id="story-title" data-rest={rests.heading}>
+        Our story
+      </h2>
       <EarlyChapters track={first} openPhoto={openPhoto} />
       <Scene
         name="rings"

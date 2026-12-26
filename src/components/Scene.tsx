@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import type { Beat, Chapter } from '../content';
+import { rests, type Beat, type Chapter } from '../content';
 import { usePinned } from '../hooks/usePinned';
 import Film from './Film';
 
@@ -30,7 +30,7 @@ interface Props {
 export default function Scene({ name, chapter, label, beats, track, children }: Props) {
   const pinned = usePinned(track);
   return (
-    <article className={`scene ${pinned ? 'pinned' : ''}`} ref={track} aria-labelledby={`${name}-title`}>
+    <article className={`scene ${pinned ? 'pinned' : ''}`} ref={track} aria-labelledby={`${name}-title`} data-rest={rests.chapter}>
       <div className="chapters-stage">
         <div className="chapter chapter-open">
           <Film name={name} label={label} beats={beats}>

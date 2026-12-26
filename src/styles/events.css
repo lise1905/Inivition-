@@ -18,6 +18,12 @@
 .countdown-unit { font-size: 1rem; line-height: 1.2; }
 .countdown-days .countdown-unit { font-size: 1.25rem; }
 .countdown-when { margin-top: 28px; font-size: 1.2rem; }
+/* On short phones the date and church stay clear of the music button. */
+@media (max-width: 759px) and (max-height: 740px) {
+  .countdown-switch { margin-block: 12px 18px; }
+  .countdown-days { width: min(62vw, 31vh); width: min(62vw, 31svh); }
+  .countdown-when { margin-top: 14px; }
+}
 @media (min-width: 760px) {
   .countdown-rings { grid-template-columns: 1.35fr 1fr 1fr 1fr; align-items: center; max-width: 900px; gap: 22px; }
   .countdown-days { grid-column: auto; width: 100%; }
@@ -26,11 +32,15 @@
 
 /* Celebrations: two arched panels that stand together like church doors */
 .events { padding: 84px var(--gutter) 96px; }
-.events h2 { margin-bottom: 40px; }
+/* `scroll-margin-top` is where the date links and the auto scroll stop. The title stays in sight if there is room for it. */
+.events h2 { margin-bottom: 40px; scroll-margin-top: 56px; scroll-snap-align: start; }
+.event { scroll-margin-top: 20px; scroll-snap-align: start; }
+@media (max-width: 759px) and (min-height: 780px) { .event:first-child { scroll-margin-top: 135px; } }
+@media (min-width: 760px) { .events h2 { scroll-margin-top: 17px; } }
+@media (min-width: 760px) and (min-height: 812px) { .event { scroll-margin-top: 120px; } }
 .events-doors { display: grid; gap: 28px; max-width: 420px; margin: auto; }
 .event {
   overflow: hidden;
-  scroll-margin-top: 20px;
   border: 1.5px solid var(--gold);
   border-radius: 999px 999px 14px 14px;
   background: linear-gradient(#fff, #fffaf0);

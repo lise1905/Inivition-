@@ -1,40 +1,48 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Sprig from '../art/Sprig';
 import Still from '../components/Still';
-import { couple, heroPhoto } from '../content';
+import { couple, heroPhoto, rests } from '../content';
 import { useFilm } from '../hooks/useFilm';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
 import { useScene } from '../hooks/useScene';
-import { glideTo } from '../lib/glide';
-import { beat, lerp } from '../lib/math';
+import { beat, clamp, lerp } from '../lib/math';
 import { media } from '../lib/media';
 import Hero from './Hero';
 
-/** Milliseconds the couple dance after a tap before the invitation opens, and how long to wait for a slow film. */
-const DANCE = 6200;
-const PATIENCE = 2400;
+/** How far guests scroll, in screens: first to open the invitation, then to move the names apart and read below them. */
+const OPENING = 1.7;
+const PARTING = 1.1;
+
+/** Seconds the couple dance after a tap before the invitation opens, and how long to wait for a slow film. */
+const DANCE = 6.2;
+const PATIENCE = 2.4;
 
 /** An arch outline: half as wide as `half`, with its round top centred on (x, y). */
 const arch = (x: number, y: number, half: number) =>
   `M${x - half} ${y + half * 1.5}V${y}A${half} ${half} 0 0 1 ${x + half} ${y}V${y + half * 1.5}Z`;
 
-/** Where the portrait stands in the opening, and how far it has to travel to its place in the invitation. */
+/** Where the portrait stands in the opening, and how far everything has to travel. */
 interface Journey {
   width: number;
   height: number;
   x: number;
   y: number;
   size: number;
-  dx: number;
-  dy: number;
-  scale: number;
+  /** The portrait's way to its place in the invitation: with the names together, and with the names apart. */
+  together: { x: number; y: number; scale: number };
+  apart: { x: number; y: number; scale: number };
+  /** How far the words and dates stand from their last place while the names are together. */
+  parts: { part: HTMLElement; x: number; y: number }[];
 }
 
 /**
  * The first screen and the invitation behind it. One portrait serves both: it hangs in the opening,
  * then travels to its place while the dark around it parts in the shape of the same arch.
+ * After that the two names move apart, and their families appear below them.
+ *
+ * `onOpen` starts the auto scroll. With `true` it lets the couple dance first.
  */
-export default function Opening() {
+export default function Opening({ onOpen }: { onOpen: (dance: boolean) => void }) {
   const track = useRef<HTMLDivElement>(null);
   const floor = useRef<HTMLElement>(null);
   const curtain = useRef<SVGPathElement>(null);
@@ -50,22 +58,53 @@ export default function Opening() {
   const still = film.state === 'still' || film.state === 'blocked';
 
   const measure = useCallback(() => {
-    const box = portrait.current!;
-    const moved = box.style.transform;
-    box.style.transform = 'none';
+    if (prefersReducedMotion()) return;
+    const page = slot.current!.parentElement!;
+    const parts = [...page.querySelectorAll<HTMLElement>('.moves')];
+    // A family goes wherever its name goes.
+    const guides = parts.map(({ dataset }, i) => (dataset.below ? document.getElementById(dataset.below)! : parts[i]));
+    // Nothing may be on its way while it is measured.
+    const moving = [portrait.current!, ...parts].map((part) => ({ part, transform: part.style.transform }));
+    moving.forEach(({ part }) => (part.style.transform = 'none'));
+
     const home = floor.current!.getBoundingClientRect();
-    const from = box.getBoundingClientRect();
-    const to = slot.current!.getBoundingClientRect();
-    box.style.transform = moved;
+    const from = portrait.current!.getBoundingClientRect();
+    const look = () => {
+      const to = slot.current!.getBoundingClientRect();
+      return {
+        portrait: { x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width },
+        // Everything is centred, and a line of words may be wider in one look than in the other.
+        parts: guides.map((guide) => {
+          const { left, width, top } = guide.getBoundingClientRect();
+          return { x: left + width / 2, y: top };
+        }),
+      };
+    };
+    // The picture gives up the height that the families need, so the invitation still fits on one screen.
+    page.style.setProperty('--less', '0px');
+    const over = page.offsetHeight - parseFloat(getComputedStyle(page).minHeight);
+    page.style.setProperty('--less', `${Math.max(0, over)}px`);
+    const apart = look();
+    page.classList.remove('hero-apart');
+    const together = look();
+    page.classList.add('hero-apart');
+
+    moving.forEach(({ part, transform }) => (part.style.transform = transform));
+    // Words are only crisp on whole pixels.
+    const whole = (n: number) => Math.round(n * devicePixelRatio) / devicePixelRatio;
     journey.current = {
       width: home.width,
       height: home.height,
       x: from.left - home.left,
       y: from.top - home.top,
       size: from.width,
-      dx: to.left - from.left,
-      dy: to.top - from.top,
-      scale: to.width / from.width,
+      together: together.portrait,
+      apart: apart.portrait,
+      parts: parts.map((part, i) => ({
+        part,
+        x: whole(together.parts[i].x - apart.parts[i].x),
+        y: whole(together.parts[i].y - apart.parts[i].y),
+      })),
     };
   }, []);
 
@@ -73,7 +112,7 @@ export default function Opening() {
     // Late fonts and turned phones move the portrait's place, so every part of the invitation is watched.
     const resized = new ResizeObserver(measure);
     resized.observe(floor.current!);
-    for (const part of slot.current!.parentElement!.children) resized.observe(part);
+    for (const part of slot.current!.parentElement!.children) if (part !== slot.current) resized.observe(part);
     return () => resized.disconnect();
   }, [measure]);
 
@@ -89,12 +128,15 @@ export default function Opening() {
     };
   }, [film.load]);
 
-  useScene(track, (p) => {
+  useScene(track, (progress) => {
     // Guests who prefer less motion get the opening and the invitation as two still pages.
     if (prefersReducedMotion()) return;
     if (!journey.current) measure();
     const place = journey.current!;
     const stage = floor.current!;
+    const page = slot.current!.parentElement!;
+    const scrolled = progress * (OPENING + PARTING);
+    const p = clamp(scrolled / OPENING);
 
     if (p > 0.02 && !visited.current) {
       visited.current = true;
@@ -112,9 +154,10 @@ export default function Opening() {
     stage.inert = p > 0.4;
 
     const travel = beat(p, 0.32, 0.94);
-    const scale = lerp(1, place.scale, travel);
-    const x = place.dx * travel;
-    const y = place.dy * travel;
+    const apart = beat((scrolled - OPENING) / PARTING, 0.08, 0.7);
+    const scale = lerp(lerp(1, place.together.scale, travel), place.apart.scale, apart);
+    const x = lerp(place.together.x * travel, place.apart.x, apart);
+    const y = lerp(place.together.y * travel, place.apart.y, apart);
     portrait.current!.style.transform = travel ? `translate(${x}px, ${y}px) scale(${scale})` : '';
 
     // The dark parts around the portrait, and widens until the whole invitation shows.
@@ -126,37 +169,36 @@ export default function Opening() {
     const wall = `M-9-9H${place.width + 9}V${place.height + 9}H-9Z`;
     curtain.current!.setAttribute('d', open ? wall + arch(cx, cy, lerp(half * 0.98, cover, open)) : wall);
     curtain.current!.style.visibility = open === 1 ? 'hidden' : '';
+    page.style.opacity = open ? '1' : '';
+    // Taps on the dark parts must not reach the links of the invitation below.
+    page.style.pointerEvents = open === 1 ? '' : 'none';
+
+    // The names move apart, everything else makes room, and the families appear in between.
+    const back = 1 - apart;
+    for (const step of place.parts)
+      step.part.style.transform = back ? `translate(${step.x * back}px, ${step.y * back}px)` : '';
+    page.style.setProperty('--apart', String(apart));
   });
 
-  const enter = useCallback((milliseconds: number) => {
-    const opening = prefersReducedMotion() ? floor.current! : track.current!;
-    const end = opening.offsetHeight - (prefersReducedMotion() ? 0 : window.innerHeight);
-    if (prefersReducedMotion()) window.scrollTo({ top: end, behavior: 'instant' });
-    else if (window.scrollY < end) glideTo(end, milliseconds);
-  }, []);
-
-  // After a tap the couple dance for a moment, then the invitation opens by itself.
-  useEffect(() => {
-    if (!opened) return;
-    const timer = setTimeout(
-      () => {
-        if (window.scrollY < window.innerHeight * 0.1) enter(2800);
-      },
-      film.live ? DANCE : PATIENCE,
-    );
-    return () => clearTimeout(timer);
-  }, [opened, film.live, enter]);
-
-  // The tap itself also starts the song: see useSong.
+  // The first tap also starts the song: see useSong. A second one skips the rest of the dance.
   const tap = () => {
-    if (opened || prefersReducedMotion()) return enter(2000);
+    const dance = !opened && !prefersReducedMotion();
+    onOpen(dance);
+    if (!dance) return;
     setOpened(true);
     visited.current = true;
     film.play();
   };
 
+  // Where the auto scroll rests: at the opening, at the invitation, and once the names are apart.
+  const stops = [
+    { at: 0, seconds: film.live ? DANCE : PATIENCE },
+    { at: OPENING, seconds: rests.invitation },
+    { at: OPENING + PARTING * 0.8, seconds: rests.families },
+  ];
+
   return (
-    <div className="prologue">
+    <div className="prologue" style={{ '--screens': OPENING + PARTING } as CSSProperties}>
       <div className="prologue-stage">
         <section className="opening" ref={floor} aria-label="Welcome">
           <svg className="opening-curtain" aria-hidden="true">
@@ -182,13 +224,16 @@ export default function Opening() {
             <Sprig className="sprig-right" />
           </div>
           <button className="opening-words button button-outline" onClick={tap}>
-            {opened ? 'See the invitation' : 'Open with music'}
+            {opened ? 'See the invitation' : 'Open with auto scroll'}
           </button>
         </section>
         <Hero slot={slot} />
       </div>
       <div className="prologue-travel" />
       <div className="prologue-track" ref={track} />
+      {stops.map(({ at, seconds }) => (
+        <div key={at} className="prologue-stop" data-rest={seconds} style={{ '--at': at } as CSSProperties} />
+      ))}
     </div>
   );
 }

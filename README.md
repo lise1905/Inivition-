@@ -21,10 +21,23 @@ Everything guests read is in [src/content.ts](src/content.ts).
 - **Your own photos:** put them in `public/photos`, then type the file name in `heroPhoto` or a chapter's `photo`.
   They take the place of the film's last picture and the chapter pictures. Save them about 1200 px tall so they
   load quickly.
+- **Parents, brothers and sisters:** `families`. Each family appears below its name when the two names move apart.
+  Fill in `siblings` with a line such as `Brother of Anna and Mathew`; while it is empty, nothing shows.
 - **Dates and places:** the countdown, event cards and calendar files all use the same entries.
 - **Song:** replace `public/audio/a-thousand-years.mp3`, or change `song` to use another file name.
 - **WhatsApp preview:** once the site is online, put its full address in `site.url` and build again. The
   picture guests see is `public/preview.jpg`.
+
+## Auto scroll
+
+"Open with auto scroll" on the first screen starts the song and then moves the page by itself. It rests at every
+part, lets both films play to their end, and stops at the wedding games. Any touch, mouse wheel or key pauses it,
+and the button in the top corner carries on from wherever the guest is. It needs that first tap, because phones
+only allow a song after a touch.
+
+- **Faster or slower:** `rests` in `src/content.ts` holds the seconds it rests at each part.
+- **A new part of the page:** give its element `data-rest={seconds}`, and the auto scroll will stop there too. The
+  last element with `data-rest` is where it ends.
 
 ## Films and photographs
 
@@ -71,6 +84,7 @@ Anyone with the link can post. To remove a wish, delete it in the Firebase conso
 | `src/components/Film.tsx` | A film in a church arch, with its lines and its button |
 | `src/art` | The drawings: church doors, flowers, story pictures, small shapes |
 | `src/hooks/useScene.ts` | Connects scrolling to the opening and the story |
+| `src/lib/tour.ts` | The auto scroll: where it stops and how it moves |
 | `public/media` | Films, photographs and the two large drawings |
 | `scripts/prerender.mjs` | Puts the finished page into the HTML so it appears at once |
 | `legacy` | The original single-file page and its screenshots |

@@ -179,8 +179,9 @@ function Pairs() {
 }
 
 export default function Games() {
+  // The last place with `data-rest` is where the auto scroll ends.
   return (
-    <section className="games" id="games" aria-labelledby="games-title">
+    <section className="games" id="games" aria-labelledby="games-title" data-rest={0}>
       <h2 id="games-title">Wedding games</h2>
       <p className="games-lead">Bride’s side or groom’s side? Pick a team and pass the phone.</p>
       <div className="games-tables">

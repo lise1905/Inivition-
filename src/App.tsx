@@ -1,8 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Defs from './art/Defs';
+import AutoScroll from './components/AutoScroll';
 import Dust from './components/Dust';
 import Lightbox, { type Photo } from './components/Lightbox';
 import Music from './components/Music';
+import { useTour } from './hooks/useTour';
 import Celebrations from './sections/Celebrations';
 import Countdown from './sections/Countdown';
 import Footer from './sections/Footer';
@@ -14,10 +16,10 @@ import Story from './sections/Story';
 export default function App() {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const closePhoto = useCallback(() => setPhoto(null), []);
-  return (
-    <>
-      <Defs />
-      <Opening />
+  const { state, start, pause } = useTour();
+  // The long part of the page never depends on what the auto scroll or the photo viewer is doing.
+  const story = useMemo(
+    () => (
       <main>
         <Countdown />
         <Celebrations />
@@ -25,9 +27,18 @@ export default function App() {
         <Guestbook openPhoto={setPhoto} />
         <Games />
       </main>
+    ),
+    [],
+  );
+  return (
+    <>
+      <Defs />
+      <Opening onOpen={start} />
+      {story}
       <Footer />
       <Dust />
       <Music />
+      <AutoScroll state={state} onPause={pause} onContinue={() => start(false)} />
       <Lightbox photo={photo} onClose={closePhoto} />
     </>
   );

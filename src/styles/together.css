@@ -32,7 +32,7 @@
 .wish-attached button { padding: 10px 0; text-decoration: underline; }
 .wish-status { min-height: 1.55em; }
 .wall { columns: 260px; column-gap: 14px; }
-.wall-empty { padding: 34px 20px; border: 1.5px dashed var(--gold); border-radius: 14px; }
+.wall-empty { break-inside: avoid; padding: 34px 20px; border: 1.5px dashed var(--gold); border-radius: 14px; }
 .wish {
   break-inside: avoid;
   margin-bottom: 14px;

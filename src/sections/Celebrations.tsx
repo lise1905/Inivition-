@@ -1,9 +1,9 @@
 import Still from '../components/Still';
-import { events, type EventDetails } from '../content';
+import { events, rests, type EventDetails } from '../content';
 
 function EventPanel({ event }: { event: EventDetails }) {
   return (
-    <article className="event" id={event.id}>
+    <article className="event" id={event.id} data-rest={rests.event}>
       <div className="event-art">
         <Still name={event.id} alt="" />
       </div>
@@ -30,7 +30,9 @@ function EventPanel({ event }: { event: EventDetails }) {
 export default function Celebrations() {
   return (
     <section className="events" id="events" aria-labelledby="events-title">
-      <h2 id="events-title">Our celebrations</h2>
+      <h2 id="events-title" data-rest={rests.heading}>
+        Our celebrations
+      </h2>
       <div className="events-doors">
         {events.map((event) => (
           <EventPanel key={event.id} event={event} />

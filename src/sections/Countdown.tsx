@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { events } from '../content';
+import { events, rests } from '../content';
 
 const DAY = 86400;
 
@@ -47,7 +47,7 @@ export default function Countdown() {
   const left = now === null ? null : Math.max(0, Math.ceil((Date.parse(event.start) - now) / 1000));
 
   return (
-    <section className="countdown" aria-labelledby="countdown-title">
+    <section className="countdown" aria-labelledby="countdown-title" data-rest={rests.countdown}>
       <h2 id="countdown-title">{left === 0 ? `The ${event.name.toLowerCase()} is here` : `Until the ${event.name.toLowerCase()}`}</h2>
       <div className="countdown-switch" role="group" aria-label="Choose countdown">
         {events.map((option, i) => (

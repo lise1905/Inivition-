@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type RefObject } from 'react';
 import type { OpenPhoto } from '../components/Lightbox';
-import { blessingStarters, couple } from '../content';
+import { blessingStarters, couple, rests } from '../content';
 import { celebrate } from '../lib/confetti';
 import { isPublic, openGuestbook, type Guestbook as Book, type Wish } from '../lib/guestbook';
 import { isSafePhoto, shrinkPhoto } from '../lib/photo';
@@ -103,7 +103,7 @@ export default function Guestbook({ openPhoto }: { openPhoto: OpenPhoto }) {
 
   return (
     <section className="guestbook" id="guestbook" ref={section} aria-labelledby="guestbook-title">
-      <div className="guestbook-write">
+      <div className="guestbook-write" data-rest={rests.guestbook}>
         <h2 id="guestbook-title">Wishes and blessings</h2>
         <p className="guestbook-lead">
           Leave a few words for {couple.groom} and {couple.bride}.{' '}
@@ -154,7 +154,7 @@ export default function Guestbook({ openPhoto }: { openPhoto: OpenPhoto }) {
           </p>
         </form>
       </div>
-      <div className="wall" aria-label="Wishes from guests">
+      <div className="wall" aria-label="Wishes from guests" data-rest={wishes?.length ? rests.guestbook : undefined}>
         {wishes?.length === 0 && <p className="wall-empty">No wishes yet. Yours can be the first.</p>}
         {wishes?.map((wish, i) => (
           <article className="wish" key={`${wish.name}-${wish.message}-${wishes.length - i}`}>

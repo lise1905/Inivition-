@@ -25,6 +25,16 @@ export interface Chapter {
   photo?: string;
 }
 
+/** The family behind one of the two names. It appears below the name when the two names move apart. */
+export interface Family {
+  name: string;
+  child: 'son of' | 'daughter of';
+  father: string;
+  mother: string;
+  /** A line for brothers and sisters, e.g. 'Brother of Anna and Mathew'. Leave it empty to hide the line. */
+  siblings: string;
+}
+
 /** One line of a film: `at` is the second when it appears. */
 export interface Beat {
   at: number;
@@ -32,6 +42,11 @@ export interface Beat {
 }
 
 export const couple = { groom: 'Ligin', bride: 'Lis' };
+
+export const families: { groom: Family; bride: Family } = {
+  groom: { name: couple.groom, child: 'son of', father: 'Mr Abraham Joseph', mother: 'Mrs Jessy Abraham', siblings: '' },
+  bride: { name: couple.bride, child: 'daughter of', father: 'Mr Joseph Na', mother: 'Mrs Rani Joseph', siblings: '' },
+};
 
 export const site = {
   title: 'Ligin & Lis | January 2027',
@@ -48,6 +63,21 @@ export const heroPhoto = '';
 
 export const invitation =
   'Together with our families, we invite you to celebrate our betrothal and wedding.';
+
+/** Seconds the auto scroll rests at each place, so guests can read it. It always waits for a film to end. */
+export const rests = {
+  invitation: 3.5,
+  families: 6,
+  countdown: 4,
+  /** "Our celebrations" and "Our story" */
+  heading: 1.5,
+  /** Each of the two celebrations */
+  event: 5,
+  /** Each chapter of the story */
+  chapter: 7,
+  /** Each screen of the guestbook */
+  guestbook: 4,
+};
 
 export const events: [EventDetails, EventDetails] = [
   {
