@@ -1,5 +1,22 @@
 import Still from '../components/Still';
 import { events, rests, type EventDetails } from '../content';
+import { useAppleTouch } from '../hooks/useAppleTouch';
+import { googleCalendarLink } from '../lib/calendar';
+
+/**
+ * iPhones and iPads open the calendar file straight in their own Calendar. Everywhere else a file would only land
+ * among the downloads, so those guests get Google Calendar. A `download` attribute would stop the iPhone too.
+ */
+function CalendarButton({ event }: { event: EventDetails }) {
+  const link = useAppleTouch()
+    ? { href: `${event.id}.ics` }
+    : { href: googleCalendarLink(event), target: '_blank', rel: 'noopener noreferrer' };
+  return (
+    <a className="button button-quiet" {...link}>
+      Add to calendar
+    </a>
+  );
+}
 
 function EventPanel({ event }: { event: EventDetails }) {
   return (
@@ -19,9 +36,7 @@ function EventPanel({ event }: { event: EventDetails }) {
         <a className="button" href={event.map} target="_blank" rel="noopener noreferrer">
           Get directions
         </a>
-        <a className="button button-quiet" href={`${event.id}.ics`} download={`${event.id}.ics`}>
-          Add to calendar
-        </a>
+        <CalendarButton event={event} />
       </div>
     </article>
   );

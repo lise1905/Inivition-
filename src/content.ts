@@ -75,7 +75,6 @@ export const rests = {
   event: 5,
   /** Each chapter of the story */
   chapter: 7,
-  /** Each screen of the guestbook */
   guestbook: 4,
 };
 
@@ -167,16 +166,3 @@ export const teams = [
   { player: 'Lis', name: 'Lisinte Kedikall', side: 'Bride’s team' },
   { player: 'Ligin', name: 'Liginite Changayiii', side: 'Groom’s team' },
 ] as const;
-
-/**
- * Guestbook connection. While these are empty, wishes are saved only in each guest's own browser.
- * Setup steps are in README.md. This is the public web config; never paste a private key here.
- */
-export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
-};

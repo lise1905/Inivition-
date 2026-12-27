@@ -2,7 +2,7 @@
 
 A mobile-friendly wedding invitation built with React. Gold line drawings come to life as photographs and short
 silent films: the couple's dance, the ring exchange, and the marriage behind opening church doors. It also has
-countdowns, a photo guestbook and two wedding games.
+countdowns, a private guestbook and two wedding games.
 
 ## Run it
 
@@ -23,7 +23,8 @@ Everything guests read is in [src/content.ts](src/content.ts).
   load quickly.
 - **Parents, brothers and sisters:** `families`. Each family appears below its name when the two names move apart.
   Fill in `siblings` with a line such as `Brother of Anna and Mathew`; while it is empty, nothing shows.
-- **Dates and places:** the countdown, event cards and calendar files all use the same entries.
+- **Dates and places:** the countdown, event cards and "Add to calendar" all use the same entries. That button opens
+  Calendar on an iPhone or iPad, and Google Calendar everywhere else.
 - **Song:** replace `public/audio/a-thousand-years.mp3`, or change `song` to use another file name.
 - **WhatsApp preview:** once the site is online, put its full address in `site.url` and build again. The
   picture guests see is `public/preview.jpg`.
@@ -62,19 +63,19 @@ very slow connection see a photograph instead of each film.
 The ring film, the wedding film (a cartoon) and all the pictures were made with AI in Google Flow. The opening dance
 film is made from your own clip, `couple-first-dance-portrait.mp4`.
 
-## Turn on the shared guestbook
+## Guests' wishes
 
-Until this is done, each wish is saved only in the browser of the guest who wrote it.
+Wishes and photos go to Netlify Forms, where only the two of you can read them. This works only on Netlify.
 
-1. Create a project at https://console.firebase.google.com and register a Web app.
-2. Create a Firestore database in production mode.
-3. Paste [firestore.rules](firestore.rules) into Firestore Database > Rules and publish. For a database you
-   already use, add only the `wishes` block.
-4. Copy the web app config from Project settings > General into `firebaseConfig` in `src/content.ts`.
-   Never paste a private key there.
-5. Build, upload, and test from two phones.
+1. In Netlify, open the site, go to **Forms** and choose **Enable form detection**. This is needed once.
+2. Publish the site again. Netlify finds the form while publishing, so the order matters.
+3. Send a test wish from a phone. It appears under **Forms > wishes**.
 
-Anyone with the link can post. To remove a wish, delete it in the Firebase console.
+- **Save them all to a file:** open **Forms > wishes** and choose **Download as CSV**. Photos are links in that file.
+- **A wish seems to be missing:** look under **Spam submissions** too, and mark it as verified.
+- **A new field in the form:** add it to the hidden form in `index.html` as well, or Netlify will not keep it.
+
+Until form detection is on, and always on your own computer, guests see "Your wish was not sent".
 
 ## Where things are
 

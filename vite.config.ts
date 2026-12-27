@@ -1,8 +1,8 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import { couple, events, site, type EventDetails } from './src/content.ts';
+import { events, site, type EventDetails } from './src/content.ts';
+import { calendarTitle, stamp } from './src/lib/calendar.ts';
 
-const stamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, '');
 const escapeIcs = (text: string) => text.replace(/[\\;,]/g, '\\$&');
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -16,7 +16,7 @@ function calendarFile(event: EventDetails) {
     `UID:${event.id}-2027@ligin-lis`,
     `DTSTAMP:${stamp(event.start)}`,
     `DTSTART:${stamp(event.start)}`,
-    `SUMMARY:${escapeIcs(`${couple.groom} & ${couple.bride}: ${event.name}`)}`,
+    `SUMMARY:${escapeIcs(calendarTitle(event))}`,
     `LOCATION:${escapeIcs(event.church)}`,
     `URL:${event.map}`,
     'BEGIN:VALARM',

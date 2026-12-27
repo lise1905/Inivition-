@@ -159,7 +159,7 @@
 @media (scripting: none) {
   .prologue-stage, .opening { position: relative; }
   .opening { height: 100vh; height: 100svh; padding-bottom: 62px; }
-  .opening .button, .prologue-travel, .prologue-track, .hero-slot, .portrait .sprig { display: none; }
+  .opening .button, .prologue-travel, .prologue-track, .prologue-stop, .hero-slot, .portrait .sprig { display: none; }
   .hero { min-height: 0; padding-block: 64px; opacity: 1; }
   .hero-apart .hero-intro { grid-row: auto; margin-top: 14px; opacity: 1; }
 }

@@ -10,6 +10,12 @@
   </head>
   <body>
     <div id="root"><!--app--></div>
+    <!-- Netlify reads this when the site is published, to learn the fields of a wish. Guests use the form on the page. -->
+    <form name="wishes" method="post" enctype="multipart/form-data" data-netlify="true" hidden>
+      <input type="text" name="name">
+      <textarea name="message"></textarea>
+      <input type="file" name="photo">
+    </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

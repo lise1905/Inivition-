@@ -1,5 +1,5 @@
 /* Guestbook */
-.guestbook { display: grid; gap: 40px; max-width: 1120px; margin: auto; padding: 92px var(--gutter); }
+.guestbook { max-width: calc(480px + 2 * var(--gutter)); margin: auto; padding: 92px var(--gutter); }
 .guestbook-lead { max-width: 44ch; margin: 12px auto 26px; }
 .wish-form { display: grid; gap: 16px; text-align: left; }
 .wish-form > label { font-weight: 700; }
@@ -31,36 +31,14 @@
 .wish-attached img { height: 92px; max-width: 60%; border-radius: 8px; object-fit: cover; }
 .wish-attached button { padding: 10px 0; text-decoration: underline; }
 .wish-status { min-height: 1.55em; }
-.wall { columns: 260px; column-gap: 14px; }
-.wall-empty { break-inside: avoid; padding: 34px 20px; border: 1.5px dashed var(--gold); border-radius: 14px; }
-.wish {
-  break-inside: avoid;
-  margin-bottom: 14px;
-  padding: 20px 22px;
-  border-radius: 4px 22px 22px 22px;
-  background: #f8e9bd;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.wish:nth-child(3n + 2) { background: #fff; box-shadow: inset 0 0 0 1.5px #b88a2d66; }
-.wish p { white-space: pre-wrap; }
-.wish h3 { margin-top: 10px; font-size: 1.25rem; }
-.wish .photo-button { height: auto; margin-bottom: 14px; }
-.wish img { width: 100%; max-height: 320px; border-radius: 10px; object-fit: cover; }
-.wall .button { width: 100%; }
-@media (min-width: 900px) {
-  .guestbook { grid-template-columns: minmax(320px, 420px) 1fr; gap: 64px; align-items: start; }
-  .guestbook-write { position: sticky; top: 32px; text-align: left; }
-  .guestbook-lead { margin-inline: 0; }
-}
+.wish-earlier { display: grid; gap: 14px; margin-bottom: 30px; padding: 20px 22px; border-radius: 14px; background: #f8e9bd; }
+.wish-earlier blockquote { margin: 0; font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) {
-  .wish { animation: wish-in .5s ease-out backwards; }
   .mark { animation: mark-in .3s cubic-bezier(.3, 1.5, .6, 1); }
   .card-inner { transition: transform .5s cubic-bezier(.45, .05, .3, 1); }
   /* The picture side appears just as the card stands on its edge. */
   .card-face { transition: background-color .3s, box-shadow .3s, visibility 0s .2s; }
 }
-@keyframes wish-in { from { opacity: 0; scale: .92; } }
 @keyframes mark-in { from { opacity: 0; scale: .5; } }
 
 /* Games */

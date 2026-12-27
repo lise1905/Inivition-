@@ -24,7 +24,7 @@ export default function App() {
         <Countdown />
         <Celebrations />
         <Story openPhoto={setPhoto} />
-        <Guestbook openPhoto={setPhoto} />
+        <Guestbook />
         <Games />
       </main>
     ),

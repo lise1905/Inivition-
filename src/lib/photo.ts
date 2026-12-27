@@ -1,11 +1,6 @@
-export const MAX_PHOTO_LENGTH = 120_000;
-const SAFE_PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const LONGEST_EDGE = 1280;
 
-/** Guests' photos are only ever shown from this exact format, never from an outside address. */
-export const isSafePhoto = (photo: unknown): photo is string =>
-  typeof photo === 'string' && photo.length <= MAX_PHOTO_LENGTH && SAFE_PHOTO.test(photo);
-
-/** Shrinks a photo on the guest's own device until it is small enough to store with the wish. */
+/** Shrinks a photo on the guest's own device, so it is sent quickly even on a slow connection. */
 export async function shrinkPhoto(file: File) {
   if (!file.type.startsWith('image/') || file.size > 25 * 1024 * 1024) throw new Error('Unsupported photo');
   const url = URL.createObjectURL(file);
@@ -13,19 +8,15 @@ export async function shrinkPhoto(file: File) {
     const image = new Image();
     image.src = url;
     await image.decode();
+    const scale = Math.min(1, LONGEST_EDGE / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const context = canvas.getContext('2d')!;
-    for (const edge of [800, 640, 480, 360, 240]) {
-      const scale = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      context.fillStyle = '#FAF6F0';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const jpeg = canvas.toDataURL('image/jpeg', 0.77);
-      if (jpeg.length <= MAX_PHOTO_LENGTH) return jpeg;
-    }
-    throw new Error('Photo stays too large');
+    context.fillStyle = '#FAF6F0';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.8);
   } finally {
     URL.revokeObjectURL(url);
   }

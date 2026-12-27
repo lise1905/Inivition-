@@ -96,7 +96,7 @@ function follow(signal: AbortSignal, place: HTMLElement) {
   });
 }
 
-/** Looked up at every step, because the wishes of other guests arrive on the way. */
+/** Looked up at every step, because the page can change on the way. */
 const nextPlace = (place: HTMLElement) =>
   findPlaces().find((other) => place.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
 
