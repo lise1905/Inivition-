@@ -75,6 +75,7 @@ export const rests = {
   event: 5,
   /** Each chapter of the story */
   chapter: 7,
+  preWedding: 6,
   guestbook: 4,
 };
 

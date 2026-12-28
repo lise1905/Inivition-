@@ -11,6 +11,7 @@ import Footer from './sections/Footer';
 import Games from './sections/Games';
 import Guestbook from './sections/Guestbook';
 import Opening from './sections/Opening';
+import PreWeddingGallery from './sections/PreWeddingGallery';
 import Story from './sections/Story';
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
         <Countdown />
         <Celebrations />
         <Story openPhoto={setPhoto} />
+        <PreWeddingGallery openPhoto={setPhoto} />
         <Guestbook />
         <Games />
       </main>
