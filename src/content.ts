@@ -75,6 +75,7 @@ export const rests = {
   event: 5,
   /** Each chapter of the story */
   chapter: 7,
+  /** Each screen of the photo gallery */
   preWedding: 6,
   guestbook: 4,
 };
@@ -138,6 +139,23 @@ export const chapters: Chapter[] = [
     title: 'Blessed as One',
     text: 'United in Christ, two lives become one. We humbly seek your prayers and would be deeply blessed by your presence as our forever begins.',
   },
+];
+
+/**
+ * The photo gallery: files inside public/images, and what each one shows, for guests who cannot see it.
+ * The layout is made for ten photos. The first and the last are shown large.
+ */
+export const gallery = [
+  { file: 'prewedding-1.jpg', alt: 'Ligin and Lis hold hands under strings of lights on the beach' },
+  { file: 'prewedding-2.jpg', alt: 'Lis smiles up at Ligin with her arm around his neck' },
+  { file: 'prewedding-3.jpg', alt: 'Ligin and Lis hold out a sparkler together' },
+  { file: 'prewedding-4.jpg', alt: 'Ligin and Lis light a sparkler' },
+  { file: 'prewedding-5.jpg', alt: 'Lis leans on Ligin’s shoulder, laughing, as they hold sparklers' },
+  { file: 'prewedding-6.jpg', alt: 'Ligin and Lis look at each other over their sparklers' },
+  { file: 'prewedding-7.jpg', alt: 'Ligin holds Lis from behind on the dark beach' },
+  { file: 'prewedding-8.jpg', alt: 'Ligin and Lis smile at each other' },
+  { file: 'prewedding-9.jpg', alt: 'Ligin and Lis hold hands, facing each other' },
+  { file: 'prewedding-10.jpg', alt: 'Ligin and Lis hold hands at dusk by the sea' },
 ];
 
 /** Lines shown under the ring exchange film. */

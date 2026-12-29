@@ -21,6 +21,8 @@ Everything guests read is in [src/content.ts](src/content.ts).
 - **Your own photos:** put them in `public/photos`, then type the file name in `heroPhoto` or a chapter's `photo`.
   They take the place of the film's last picture and the chapter pictures. Save them about 1200 px tall so they
   load quickly.
+- **Photo gallery:** the ten photos are in `public/images`. To swap one, save the new photo under the same name, about
+  1200 x 1800 px. `gallery` in `src/content.ts` sets their order. The first and the last are shown large.
 - **Parents, brothers and sisters:** `families`. Each family appears below its name when the two names move apart.
   Fill in `siblings` with a line such as `Brother of Anna and Mathew`; while it is empty, nothing shows.
 - **Dates and places:** the countdown, event cards and "Add to calendar" all use the same entries. That button opens

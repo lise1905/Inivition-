@@ -1,46 +1,38 @@
 .prewedding {
-  padding: 72px var(--gutter) 48px;
+  padding: 72px var(--gutter) 64px;
   background: linear-gradient(var(--ivory) 70%, #e5b84212);
   border-bottom: 1px solid #b88a2d55;
 }
 .prewedding > .script { color: var(--bronze); font-size: 2rem; }
 .prewedding h2 { margin-bottom: 12px; }
-.scratch-grid {
+
+/* Made for ten photos: the first and the last are large, with eight small ones between them. */
+.gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 3vw, 32px);
-  max-width: 840px;
-  margin: 32px auto;
+  gap: clamp(10px, 2vw, 20px);
+  max-width: 520px;
+  margin: 32px auto 0;
 }
-.scratch-card {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: 16px;
-  background: var(--espresso);
-  outline: 1px solid var(--gold);
-  box-shadow: 0 8px 24px #1a161217;
-}
-.scratch-card > * {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
+.gallery .photo-button {
   overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  outline: 1.5px solid var(--gold);
+  background: var(--espresso);
 }
-.scratch-placeholder {
-  display: grid;
-  align-content: center;
-  color: var(--shine);
-  font: 1rem var(--carved);
+.gallery .photo-button:focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; }
+.gallery .photo-button:is(:first-child, :last-child) {
+  grid-area: span 2 / span 2;
+  /* A round church arch: half the width of a 2:3 photo is a third of its height. */
+  border-radius: 50% 50% 12px 12px / 33.33% 33.33% 12px 12px;
 }
-.scratch-placeholder span { font-size: clamp(2rem, 6vw, 3.5rem); color: var(--ivory); }
-.scratch-card canvas { cursor: crosshair; touch-action: none; user-select: none; }
-.scratch-card[data-revealed='true'] canvas { opacity: 0; pointer-events: none; visibility: hidden; }
-.scratch-status { margin-top: 8px; font-size: 1rem; color: var(--bronze); }
+.gallery img { border-radius: inherit; }
 @media (min-width: 760px) {
-  .scratch-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1120px; }
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 960px; }
+  .gallery .photo-button:nth-child(10) { grid-area: 3 / 3 / span 2 / span 2; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .scratch-card canvas { transition: opacity .55s ease, visibility .55s; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gallery img { transition: scale .5s ease-out; }
+  .gallery .photo-button:hover img { scale: 1.03; }
 }

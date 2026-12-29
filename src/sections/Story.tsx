@@ -44,7 +44,7 @@ function EarlyChapters({ track, openPhoto }: { track: RefObject<HTMLDivElement |
                     <button
                       className="photo-button"
                       aria-label={`Enlarge photo: ${chapter.title}`}
-                      onClick={() => openPhoto({ src: `photos/${chapter.photo}`, alt: chapter.title })}
+                      onClick={() => openPhoto([{ src: `photos/${chapter.photo}`, alt: chapter.title }])}
                     >
                       <img loading="lazy" decoding="async" src={`photos/${chapter.photo}`} alt={chapter.title} />
                     </button>
