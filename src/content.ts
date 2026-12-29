@@ -182,6 +182,6 @@ export const blessingStarters = [
 ];
 
 export const teams = [
-  { player: 'Lis', name: 'Lisinte Kedikall', side: 'Bride’s team' },
-  { player: 'Ligin', name: 'Liginite Changayiii', side: 'Groom’s team' },
+  { player: 'Lis', name: 'Thrissur Gadies', side: 'Bride’s team' },
+  { player: 'Ligin', name: 'Kottayam Achayans', side: 'Groom’s team' },
 ] as const;
