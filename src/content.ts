@@ -150,12 +150,12 @@ export const gallery = [
   { file: 'prewedding-2.jpg', alt: 'Lis smiles up at Ligin with her arm around his neck' },
   { file: 'prewedding-3.jpg', alt: 'Ligin and Lis hold out a sparkler together' },
   { file: 'prewedding-4.jpg', alt: 'Ligin and Lis light a sparkler' },
-  { file: 'prewedding-5.jpg', alt: 'Lis leans on Ligin’s shoulder, laughing, as they hold sparklers' },
+  { file: 'prewedding-10.jpg', alt: 'Ligin and Lis hold hands at dusk by the sea' },
   { file: 'prewedding-6.jpg', alt: 'Ligin and Lis look at each other over their sparklers' },
   { file: 'prewedding-7.jpg', alt: 'Ligin holds Lis from behind on the dark beach' },
   { file: 'prewedding-8.jpg', alt: 'Ligin and Lis smile at each other' },
   { file: 'prewedding-9.jpg', alt: 'Ligin and Lis hold hands, facing each other' },
-  { file: 'prewedding-10.jpg', alt: 'Ligin and Lis hold hands at dusk by the sea' },
+  { file: 'prewedding-5.jpg', alt: 'Lis leans on Ligin’s shoulder, laughing, as they hold sparklers' },
 ];
 
 /** Lines shown under the ring exchange film. */
@@ -182,6 +182,6 @@ export const blessingStarters = [
 ];
 
 export const teams = [
-  { player: 'Lis', name: 'Lisinte Kedikall', side: 'Bride’s team' },
-  { player: 'Ligin', name: 'Liginite Changayiii', side: 'Groom’s team' },
+  { player: 'Lis', name: 'Thrissur Gadies', side: 'Bride’s team' },
+  { player: 'Ligin', name: 'Kottayam Achayans', side: 'Groom’s team' },
 ] as const;
