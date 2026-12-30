@@ -9,5 +9,9 @@ export interface StoredWish {
   hasPhoto: boolean;
 }
 
-export const wishStore = () => getStore('wishes');
+/** The name under which Netlify remembers the list of wishes, so a new wish can make it forget the old list. */
+export const LIST_TAG = 'wishes';
+
+// "Strong", because otherwise a new wish can stay out of the list for a minute.
+export const wishStore = () => getStore({ name: 'wishes', consistency: 'strong' });
 export const photoStore = () => getStore('wish-photos');

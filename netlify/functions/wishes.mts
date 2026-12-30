@@ -1,7 +1,7 @@
 import type { Config } from '@netlify/functions';
 import type { SharedWish } from '../../src/lib/guestbook.ts';
 import { hiddenWishes } from '../hidden-wishes.ts';
-import { wishStore, type StoredWish } from '../wish-store.ts';
+import { LIST_TAG, wishStore, type StoredWish } from '../wish-store.ts';
 
 /** Every wish on the page, newest first. */
 export default async () => {
@@ -16,8 +16,9 @@ export default async () => {
   return Response.json(wishes, {
     headers: {
       'Cache-Control': 'public, max-age=0, must-revalidate',
-      // Many guests at once share one answer. A new wish shows up within about a minute.
-      'Netlify-CDN-Cache-Control': 'public, durable, max-age=15, stale-while-revalidate=45',
+      // Many guests at once share one answer, until a new wish arrives or 15 seconds have passed.
+      'Netlify-CDN-Cache-Control': 'public, durable, max-age=15',
+      'Netlify-Cache-Tag': LIST_TAG,
     },
   });
 };

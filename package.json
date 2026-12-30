@@ -14,6 +14,7 @@
     "@fontsource/allura": "^5.3.1",
     "@fontsource/marcellus": "^5.3.1",
     "@netlify/blobs": "^11.1.15",
+    "@netlify/cache": "^4.2.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OpenPhoto } from '../components/Lightbox';
 import { couple, rests } from '../content';
-import { sharedWishes, type SharedWish, type Wish } from '../lib/guestbook';
+import { rememberSent, sentWishes, sharedWishes, type SharedWish, type Wish } from '../lib/guestbook';
 import Guestbook from './Guestbook';
 
 const AT_ONCE = 6;
@@ -11,7 +11,7 @@ const same = (a: Wish, b: Wish) => a.name === b.name && a.message === b.message;
 export default function Wishes({ openPhoto }: { openPhoto: OpenPhoto }) {
   const wall = useRef<HTMLElement>(null);
   const [wishes, setWishes] = useState<SharedWish[]>([]);
-  // A guest sees their own wish at once, although the others need a moment.
+  // A guest sees their own wish at once, even before it has reached everyone.
   const [own, setOwn] = useState<SharedWish[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [shown, setShown] = useState(AT_ONCE);
@@ -40,8 +40,8 @@ export default function Wishes({ openPhoto }: { openPhoto: OpenPhoto }) {
     return () => near.disconnect();
   }, [load]);
 
-  const addOwn = ({ name, message, photo }: Wish) =>
-    setOwn((before) => [{ id: `own-${before.length}`, name, message, photo: photo || undefined }, ...before]);
+  useEffect(() => setOwn(sentWishes()), []);
+  const addOwn = (wish: Wish) => setOwn(rememberSent(wish));
 
   const all = [...own.filter((wish) => !wishes.some((other) => same(wish, other))), ...wishes];
 

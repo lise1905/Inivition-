@@ -37,6 +37,33 @@ export async function sharedWishes(): Promise<SharedWish[]> {
   return response.json();
 }
 
+// A new wish needs a moment to reach everyone. Until then the guest who sent it still finds it after a refresh.
+const SENT = 'ligin-lis.sent.v1';
+const REMEMBER = 10 * 60_000;
+type SentWish = SharedWish & { sent: number };
+
+/** The shared wishes this guest sent in the last ten minutes, newest first. */
+export function sentWishes(): SentWish[] {
+  try {
+    const saved: SentWish[] = JSON.parse(sessionStorage.getItem(SENT) ?? '[]');
+    return saved.filter(({ sent }) => Date.now() - sent < REMEMBER);
+  } catch {
+    return [];
+  }
+}
+
+/** Remembers a shared wish that was just sent. Returns all of them. */
+export function rememberSent({ name, message, photo }: Wish) {
+  const sent = Date.now();
+  const wishes = [{ id: `sent-${sent}`, name, message, photo: photo || undefined, sent }, ...sentWishes()];
+  try {
+    sessionStorage.setItem(SENT, JSON.stringify(wishes));
+  } catch {
+    // No room or not allowed: the wish shows until the page is refreshed.
+  }
+  return wishes;
+}
+
 // Before the guestbook was connected, a wish stayed in the browser of the guest who wrote it.
 const KEY = 'ligin-lis.wishes.v1';
 const isWish = (wish: unknown): wish is Wish => {

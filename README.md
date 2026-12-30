@@ -68,7 +68,7 @@ film is made from your own clip, `couple-first-dance-portrait.mp4`.
 ## Guests' wishes
 
 Every wish and photo goes to Netlify Forms, where only the two of you can read them. If the guest leaves "Show my name,
-message and photo on this page for everyone" ticked, the wish also appears under "From our guests", about a minute after it
+message and photo on this page for everyone" ticked, the wish also appears under "From our guests", moments after it
 passes Netlify's spam filter. This works only on Netlify.
 
 1. In Netlify, open the site, go to **Forms** and choose **Enable form detection**. This is needed once.

@@ -1,5 +1,6 @@
+import { purgeCache } from '@netlify/cache';
 import type { FormSubmittedEvent } from '@netlify/functions';
-import { photoStore, wishStore, type StoredWish } from '../wish-store.ts';
+import { LIST_TAG, photoStore, wishStore, type StoredWish } from '../wish-store.ts';
 
 const LARGEST_PHOTO = 8 * 1024 * 1024;
 
@@ -40,5 +41,7 @@ export default {
     const id = await idOf(name, message);
     const wish: StoredWish = { name, message, at: new Date().toISOString(), hasPhoto: await keepPhoto(id, data.photo) };
     await wishStore().setJSON(id, wish, { onlyIfNew: true });
+    // If this fails, the wish only appears a few seconds later.
+    await purgeCache({ tags: [LIST_TAG] }).catch((error) => console.error('The old list of wishes was not cleared:', error));
   },
 };
