@@ -78,6 +78,8 @@ export const rests = {
   /** Each screen of the photo gallery */
   preWedding: 6,
   guestbook: 4,
+  /** Each screen of the guests' wishes */
+  wishes: 5,
 };
 
 export const events: [EventDetails, EventDetails] = [

@@ -9,10 +9,10 @@ import Celebrations from './sections/Celebrations';
 import Countdown from './sections/Countdown';
 import Footer from './sections/Footer';
 import Games from './sections/Games';
-import Guestbook from './sections/Guestbook';
 import Opening from './sections/Opening';
 import PreWeddingGallery from './sections/PreWeddingGallery';
 import Story from './sections/Story';
+import Wishes from './sections/Wishes';
 
 const closed: { photos: Photo[]; at: number } = { photos: [], at: 0 };
 
@@ -29,7 +29,7 @@ export default function App() {
         <Celebrations />
         <Story openPhoto={openPhoto} />
         <PreWeddingGallery openPhoto={openPhoto} />
-        <Guestbook />
+        <Wishes openPhoto={openPhoto} />
         <Games />
       </main>
     ),

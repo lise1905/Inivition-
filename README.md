@@ -2,7 +2,7 @@
 
 A mobile-friendly wedding invitation built with React. Gold line drawings come to life as photographs and short
 silent films: the couple's dance, the ring exchange, and the marriage behind opening church doors. It also has
-countdowns, a private guestbook and two wedding games.
+countdowns, a guestbook and two wedding games.
 
 ## Run it
 
@@ -67,7 +67,9 @@ film is made from your own clip, `couple-first-dance-portrait.mp4`.
 
 ## Guests' wishes
 
-Wishes and photos go to Netlify Forms, where only the two of you can read them. This works only on Netlify.
+Every wish and photo goes to Netlify Forms, where only the two of you can read them. If the guest leaves "Show my name,
+message and photo on this page for everyone" ticked, the wish also appears under "From our guests", about a minute after it
+passes Netlify's spam filter. This works only on Netlify.
 
 1. In Netlify, open the site, go to **Forms** and choose **Enable form detection**. This is needed once.
 2. Publish the site again. Netlify finds the form while publishing, so the order matters.
@@ -76,6 +78,10 @@ Wishes and photos go to Netlify Forms, where only the two of you can read them. 
 - **Save them all to a file:** open **Forms > wishes** and choose **Download as CSV**. Photos are links in that file.
 - **A wish seems to be missing:** look under **Spam submissions** too, and mark it as verified.
 - **A new field in the form:** add it to the hidden form in `index.html` as well, or Netlify will not keep it.
+
+- **Take a wish off the page:** open `/api/wishes` on the site, copy the `id` of the wish into `netlify/hidden-wishes.ts` and
+  publish again. Deleting it in Netlify Forms does not take it off the page.
+- **A wish is private or older than this part of the page:** it is only in Netlify Forms, and never on the page.
 
 Until form detection is on, and always on your own computer, guests see "Your wish was not sent".
 
@@ -88,6 +94,7 @@ Until form detection is on, and always on your own computer, guests see "Your wi
 | `src/art` | The drawings: church doors, flowers, story pictures, small shapes |
 | `src/hooks/useScene.ts` | Connects scrolling to the opening and the story |
 | `src/lib/tour.ts` | The auto scroll: where it stops and how it moves |
+| `netlify/functions` | Puts shared wishes on the page and hands them to guests |
 | `public/media` | Films, photographs and the two large drawings |
 | `scripts/prerender.mjs` | Puts the finished page into the HTML so it appears at once |
 | `legacy` | The original single-file page and its screenshots |

@@ -1,0 +1,33 @@
+.wish-form > .wish-share { display: flex; align-items: flex-start; gap: 12px; font-weight: 400; line-height: 1.35; cursor: pointer; }
+.wish-form .wish-share input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--bronze); }
+.wish-share small { display: block; margin-top: 2px; font-size: 1rem; opacity: .8; }
+
+.wishes { padding: 72px var(--gutter) 84px; background: #f8e9bd66; border-top: 1px solid #b88a2d55; }
+.wish-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 320px));
+  justify-content: center;
+  align-items: start;
+  gap: 18px;
+  max-width: 1000px;
+  margin: 32px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.wish { padding: 24px 22px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px #b88a2d88; }
+.wish .photo-button {
+  display: block;
+  width: min(100%, 190px);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto 18px;
+  overflow: hidden;
+  border-radius: 999px 999px 10px 10px;
+  outline: 1.5px solid var(--gold);
+  outline-offset: 4px;
+}
+.wish .photo-button:focus-visible { outline: 3px solid var(--bronze); }
+.wish .photo-button img { border-radius: inherit; }
+.wish-words { white-space: pre-wrap; overflow-wrap: anywhere; }
+.wish-name { margin-top: 12px; color: var(--bronze); font: 400 1.2rem/1.3 var(--carved); overflow-wrap: anywhere; }
+.wishes > .button { margin-top: 28px; }
+.wishes-note p { margin-top: 18px; }

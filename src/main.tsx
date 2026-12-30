@@ -6,6 +6,7 @@ import './styles/opening.css';
 import './styles/events.css';
 import './styles/story.css';
 import './styles/together.css';
+import './styles/wishes.css';
 
 const root = document.getElementById('root')!;
 const app = (

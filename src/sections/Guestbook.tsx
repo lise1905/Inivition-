@@ -6,11 +6,12 @@ import { shrinkPhoto } from '../lib/photo';
 
 const both = `${couple.groom} and ${couple.bride}`;
 
-export default function Guestbook() {
+export default function Guestbook({ onShared }: { onShared: (wish: Wish) => void }) {
   const button = useRef<HTMLButtonElement>(null);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [photo, setPhoto] = useState('');
+  const [shared, setShared] = useState(true);
   const [earlier, setEarlier] = useState<Wish[]>([]);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,13 +51,14 @@ export default function Guestbook() {
 
   const send = (event: FormEvent) => {
     event.preventDefault();
-    const wish: Wish = { name: name.trim(), message: message.trim(), photo };
+    const wish: Wish = { name: name.trim(), message: message.trim(), photo, shared };
     if (!wish.name || !wish.message) {
       setStatus('Add both your name and a message.');
       return;
     }
     deliver(async () => {
       await sendWish(wish);
+      if (shared) onShared(wish);
       setMessage('');
       setPhoto('');
     });
@@ -77,7 +79,7 @@ export default function Guestbook() {
     <section className="guestbook" id="guestbook" aria-labelledby="guestbook-title" data-rest={rests.guestbook}>
       <h2 id="guestbook-title">Wishes and blessings</h2>
       <p className="guestbook-lead">
-        Leave a few words for {both}. Only the two of them will see your name, message and photo.
+        Leave a few words for {both}. You choose whether other guests can read them too.
       </p>
       {earlier.length > 0 && (
         <div className="wish-earlier">
@@ -126,6 +128,13 @@ export default function Guestbook() {
             </label>
           </div>
         )}
+        <label className="wish-share">
+          <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
+          <span>
+            Show my name, message and photo on this page for everyone
+            <small>{shared ? 'Untick to send it privately.' : `Only ${both} will see it.`}</small>
+          </span>
+        </label>
         <button className="button" type="submit" ref={button} disabled={busy}>
           Send your wish
         </button>
